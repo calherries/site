@@ -126,7 +126,7 @@ function glyph(level,i){
  if(kind>=2)return kind===level.phase+2?":":"X";
  let f=level.field[i];
  if(!Number.isFinite(f))return "#";
- return ["-","=","%","#"][Math.min(3,Math.max(0,Math.floor(Math.log2(Math.max(1,f))-1)))];
+ const [x,y]=xy(i);return x%2===0?(y%2===0?"+":"|"):(y%2===0?"-":"%");
 }
 function mapText(level){let rows=[];for(let y=0;y<H;y++){let row="";for(let x=0;x<W;x++)row+=glyph(level,p(x,y));rows.push(row)}return rows.join("\n")}
 
@@ -155,7 +155,7 @@ function restore(){
   depth=data.depth;level=candidate;won=Boolean(data.won&&depth===LEVELS.length-1&&!level.remaining.size&&level.player===level.goal);
  }catch(_){}
 }
-const classes={"@":"player","*":"key","X":"gate",":":"open","o":"locked","O":"exit",".":"trail","-":"w0","=":"w1","%":"w2","#":"w3"," ":""};
+const classes={"@":"player","*":"key","X":"gate",":":"open","o":"locked","O":"exit",".":"trail","-":"w1","|":"w1","+":"w1","=":"w1","%":"w2","#":"w3"," ":""};
 function draw(){
  let out=[];
  for(let y=0;y<H;y++){let row="",last=null,run="";for(let x=0;x<W;x++){let c=glyph(level,p(x,y)),klass=classes[c];if(last!==klass){if(run)row+=(last?"<span class='"+last+"'>"+run+"</span>":run);last=klass;run=""}run+=c;}if(run)row+=(last?"<span class='"+last+"'>"+run+"</span>":run);out.push(row)}
@@ -163,7 +163,7 @@ function draw(){
  if(won){instructions.innerHTML="<b>All "+LEVELS.length+" depths cleared.</b> "+(matchMedia("(pointer:coarse)").matches?"Tap X to restart.":"Press R to restart.");board.setAttribute("aria-label","Maze completed. Press R to restart.");}
  else{
   const touch=matchMedia("(pointer:coarse)").matches;
-  instructions.innerHTML="<b>"+(depth+1)+"/"+LEVELS.length+"</b> &nbsp; "+(touch?"Tap or hold arrows; X swaps gates.":"Arrows/WASD glide; Shift steps; Space swaps X and :.")+" &nbsp; "+(level.remaining.size?"Collect "+level.remaining.size+" <b>*</b>, then enter <b>O</b>.":"Enter the unlocked <b>O</b> to zoom.")+" &nbsp; "+(touch?"Double-tap here to restart.":"R restarts.");
+  instructions.innerHTML="<b>"+(depth+1)+"/"+LEVELS.length+"</b> &nbsp; Move <b>@</b>: "+(touch?"hold arrows; X swaps gates.":"arrows/WASD glide; Shift steps; Space swaps blocked X and open :.")+" &nbsp; "+(level.remaining.size?"Collect "+level.remaining.size+" <b>*</b>, then enter <b>O</b>.":"Enter the unlocked <b>O</b> to zoom.")+" &nbsp; "+(touch?"Double-tap here to restart.":"R restarts.");
   board.setAttribute("aria-label","Depth "+(depth+1)+" of "+LEVELS.length+", "+level.remaining.size+" fragments left. Player at "+xy(level.player).join(", ")+".");
  }
 }
