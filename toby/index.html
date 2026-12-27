@@ -1,338 +1,276 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5ecd7">
-<title>Toby's Tallinn — Baby Year 2026</title>
-<style>
-:root{color-scheme:light;--ink:#243e3f;--muted:#75807b;--paper:#fbf6e8;--card:#fffdf5;--border:#e1d6be;--accent:#237e76;--land:#d3d8d1;--sea:#8ab7ce;--park:#b4cfb5;--tree:#78a29c;--treeLight:#b2d0c7;--road:#f8f6e9;--road2:#e8e3d8}
-*{box-sizing:border-box}body{margin:0;background:#f1e7d2;color:var(--ink);font:15px/1.45 ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,sans-serif}
-body[data-season=spring]{--land:#d7e3be;--sea:#8dc7d6;--park:#a8cd88;--tree:#6aab71;--treeLight:#b0d48b;--road:#fff7e2;--road2:#eee9ce}
-body[data-season=summer]{--land:#d9e8bc;--sea:#72b9d1;--park:#91c88b;--tree:#428f63;--treeLight:#80b879;--road:#f9efd6;--road2:#e9dfc6}
-body[data-season=autumn]{--land:#e6cfaa;--sea:#86b0c3;--park:#d7b17e;--tree:#b97844;--treeLight:#dfad65;--road:#fff3dc;--road2:#e6d9c4}
-body[data-season=winter]{--land:#d8e7e8;--sea:#8dacc4;--park:#c5d7cf;--tree:#67908a;--treeLight:#a8bfbb;--road:#f8f7ed;--road2:#e3e7e4}
-main{width:min(1220px,100%);margin:0 auto;padding:18px 16px max(24px,env(safe-area-inset-bottom))}
-.banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
-h1{font-size:clamp(25px,4vw,36px);line-height:1.04;margin:2px 0 3px;letter-spacing:-.05em;color:#223f40}h1 span{color:#267d6d}h2,h3,p{margin:0}h2{font-size:18px;line-height:1.15}h3{font-size:16px}
-.kicker{font:700 10px/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;color:#756e5e}
-.datebox{white-space:nowrap;display:flex;flex-direction:column;text-align:right;font-size:12px;color:#625f53}.datebox strong{font-size:16px;color:var(--ink)}
-.shell{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.9fr);gap:14px;align-items:start}
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 3px 0 #d9cbb739;padding:12px}
-.mapcard{padding:9px}
-.status{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 10px}
-.meter{min-width:0;font:700 10px/1.2 system-ui,sans-serif;color:#59706c}.meter span{display:flex;align-items:center;justify-content:space-between;gap:3px;white-space:nowrap}.meter b{font-size:10px;font-weight:700;color:#385352}.bar{height:8px;overflow:hidden;background:#e2e8de;border-radius:4px;margin-top:4px}.bar i{display:block;height:100%;border-radius:4px;transition:width .25s}
-.plan{display:flex;gap:10px;justify-content:space-between;align-items:center;background:#e8f3e8;border:1px solid #c5dfca;border-radius:10px;padding:8px 10px;margin-bottom:8px;color:#345a4b;font-size:12px;font-weight:600}.plan b{display:block;font:800 10px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
-button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;border:1px solid #d6c9ac;background:#fffcf2;border-radius:10px;padding:9px 10px;font-weight:700;text-align:center;min-height:42px}
-button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #278477;outline-offset:2px}button:disabled{opacity:.55;cursor:default}
-.small{white-space:nowrap;font-size:12px;background:#d1ebd8;border-color:#aad0b5}
-.mapwrap{position:relative;overflow:hidden;border:2px solid #6c8c89;border-radius:13px;background:var(--land)}
-#map{display:block;width:100%;height:auto;max-height:620px;overflow:hidden}
-.roadMajor{stroke:var(--road);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.roadMinor{stroke:var(--road2);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.rail{stroke:#778a86;stroke-width:1.6;stroke-dasharray:3 2;fill:none}
-.parkshape{fill:var(--park);stroke:var(--tree);stroke-width:1.5;stroke-linejoin:round}
-.roadLabel{font:700 11px ui-monospace,monospace;fill:#738477;paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
-.pin{cursor:pointer;outline:none}.pinDisc{fill:#fff8e9;stroke:#71867c;stroke-width:2.4;filter:drop-shadow(0 2px 0 #677e7152)}.pin.current .pinDisc{fill:#a5e3ad;stroke:#27796f;stroke-width:4}.pin.mission .pinDisc{stroke:#d69c31;stroke-width:4;stroke-dasharray:8 3}.pin:focus-visible .pinDisc,.pin:hover .pinDisc{stroke:#1c746a;stroke-width:4}
-.pinIcon{font-size:23px;text-anchor:middle;dominant-baseline:auto;pointer-events:none}
-.pinLabel{font:800 12px system-ui,sans-serif;fill:#233a36;paint-order:stroke;stroke:#fff8e8;stroke-width:4;stroke-linejoin:round;pointer-events:none}
-.npc{cursor:pointer}.npcIcon{font-size:19px;text-anchor:middle;animation:bob 2.4s ease-in-out infinite}.npc:hover circle{stroke:#e89545;stroke-width:3}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-#routeTrace{fill:none;stroke:#f2a341;stroke-width:6;stroke-dasharray:8 8;stroke-linecap:round;pointer-events:none}
-#player{pointer-events:none;filter:drop-shadow(0px 2px 1px #334c4880)}
-.seaWord{font:800 12px ui-monospace,monospace;letter-spacing:.18em;fill:#467589;opacity:.7}.seaWave{stroke:#b8d7dd;stroke-width:2;fill:none;opacity:.7}
-.mapcaption{font-size:10px;color:#73817b;margin:5px 3px 8px;line-height:1.35}
-.travel{display:flex;align-items:center;gap:7px;margin:6px 0 7px}.travel span{font-size:11px;color:#607269;font-weight:700}.mode{min-height:36px;font-size:12px;padding:6px 10px}.selected{background:#dcefe1!important;border-color:#87b399!important;color:#285d50!important}
-#locations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#locations button{font-size:11px;padding:8px 5px;min-height:44px;white-space:normal;line-height:1.2;font-weight:700}
-.right{display:grid;gap:10px}
-.place{display:flex;align-items:center;justify-content:space-between;gap:7px}
-.place small{color:#87948b;font:700 10px ui-monospace,monospace}#locationDesc{font-size:12px;color:#63796f;margin-top:4px}
-#actionHeading{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b8277;margin:12px 0 8px;font-weight:900}
-#actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.action{text-align:left;min-height:63px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px;font-size:13px;line-height:1.25}
-.action-title{font-weight:800}.effect{font-size:10px;font-weight:500;color:#687c72}.goal-action{background:#fcf1c6;border-color:#dfba58}.highlighted{outline:2px solid #edc45f}.tramAction{background:#e2eef2;border-color:#bad1dc}.end{background:#f3ecdf;border-color:#ded6c9;grid-column:1/-1;min-height:45px}
-.message{background:#f6eee0;border:1px solid #e8dcc5;border-radius:9px;padding:9px 10px;font-size:12px;min-height:47px;margin-top:9px}
-.story{font-size:12px;color:#68766d;margin-top:8px}.calendarRow{display:flex;gap:5px;align-items:center;margin-top:7px}
-#timeline{display:flex;gap:4px;flex:1}.piptile{width:24px;height:24px;text-align:center;line-height:24px;border-radius:7px;color:#a8b1aa;background:#eeeede;font-weight:bold}.piptile.here{background:#a2d4b0;color:#255b43}.piptile.past{background:#e2d7ad;color:#8b7b47}
-.stars{font-size:12px;font-weight:bold;color:#9b742d;white-space:nowrap}.stickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
-.sticker{display:flex;gap:6px;align-items:center;padding:7px 8px;border-radius:9px;background:#f3eee1;color:#83948c;font-size:12px;line-height:1.3;border:1px solid #e6decb}.sticker span{font-size:19px;filter:grayscale(.8);opacity:.6}
-.sticker.earned{background:#e2f0db;color:#41684f;border-color:#b6d6ad;font-weight:bold}.sticker.earned span{filter:none;opacity:1}.sticker small{display:block;font-size:10px;font-weight:500}
-.complete{grid-column:1/-1;padding:12px;background:#edf5dc;border:1px solid #c4d5ae;border-radius:10px}
-footer{font-size:11px;margin:15px 4px 0;color:#7a8279}footer a{color:#537b72}details summary{cursor:pointer;font-weight:bold}.reset{margin-top:7px;min-height:30px;font-size:11px;padding:4px 8px}
-#journal{padding-left:16px;font-size:12px;color:#6f7a72;margin:5px 0}
-@media(max-width:850px){.shell{grid-template-columns:1fr;gap:10px}main{max-width:620px;padding:12px 9px max(20px,env(safe-area-inset-bottom))}#locations{grid-template-columns:repeat(5,minmax(0,1fr))}.right{gap:9px}.mapcard{padding:7px}.mapwrap{border-radius:11px}#map{max-height:460px}}
-@media(max-width:430px){.status{gap:4px}.meter{font-size:9px}.meter b{font-size:9px}.plan{padding:7px;font-size:11px}#locations button{font-size:10px;padding:5px 2px;min-height:42px}.datebox{font-size:11px}.datebox strong{font-size:14px}.action{font-size:12px;padding:8px;min-height:59px}}
-@media(prefers-reduced-motion:reduce){.npcIcon{animation:none}.bar i{transition:none}}
-</style>
-</head>
-<body data-season="winter">
-<main>
-<header class="banner"><div><div class="kicker">TALLINN · 2026 · BABY ADVENTURE</div><h1>Toby's <span>Little Tallinn</span></h1><p style="font-size:12px;color:#687e72">A whole year of tiny adventures.</p></div><div class="datebox"><strong id="calendar">10 Jan 2026</strong><span id="clock">08:00</span><span id="weather">Snow</span></div></header>
-<div class="status" id="needs"></div>
-<div class="shell">
-<section class="card mapcard" aria-label="Neighbourhood map">
-<div class="plan"><div><b>Today's family plan</b><span id="plan"></span></div><button id="planGo" class="small">Go there ↗</button></div>
-<div class="mapwrap"><svg id="map" viewBox="0 0 640 620" xmlns="http://www.w3.org/2000/svg" aria-label="Simplified map of Kalamaja and Old Town">
-<defs><clipPath id="seaClip"><polygon id="seaClipShape"/></clipPath><pattern id="landDots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="7" cy="12" r="1.5" fill="#758e81" opacity=".14"/><circle cx="25" cy="25" r="1" fill="#758e81" opacity=".1"/></pattern></defs>
-<rect width="640" height="620" fill="var(--land)"/><rect width="640" height="620" fill="url(#landDots)"/><polygon id="sea" fill="var(--sea)" stroke="#6b9db2" stroke-width="2"/>
-<g clip-path="url(#seaClip)">
-<path class="seaWave" d="M8 32q12 5 24 0m18 16q12 5 24 0m128 -15q12 5 24 0m124 2q12 5 24 0m98 22q12 5 24 0m30 30q12 5 24 0m15 50q12 5 24 0m-106 54q12 5 24 0m100 28q12 5 24 0"/>
-<text class="seaWord" x="431" y="34" text-anchor="middle">TALLINN BAY</text>
-<text font-size="24" x="553" y="84">⛵</text><text font-size="17" x="392" y="66">⛵</text><text font-size="17" x="601" y="157">⚓</text>
-</g>
-<g id="parks"></g><g id="minorRoads"></g><g id="majorRoads"></g><g id="rails"></g><g id="roadLabels"></g>
-<text x="390" y="295" class="roadLabel" style="font-size:18px;letter-spacing:.12em;opacity:.72">KALAMAJA</text><text x="495" y="560" class="roadLabel" style="font-size:16px;letter-spacing:.08em">VANALINN</text>
-<path id="routeTrace" d=""/><g id="tinyTram" pointer-events="none" transform="translate(157 371)"><rect x="-12" y="-6" width="24" height="12" rx="3" fill="#d55c4d" stroke="#fff4e1" stroke-width="2"/><path d="M-8 -3H-4M-2 -3H2M4 -3H8" stroke="#c6e4e6" stroke-width="3"/></g>
-<g id="landmarks"></g><g id="npcs"></g>
-<g id="player" transform="translate(189 222)">
-<g transform="translate(25 -19)"><g id="carer"><circle cx="14" cy="-17" r="6" fill="#edb48b" stroke="#694c43" stroke-width="2"/><rect x="7" y="-11" width="14" height="16" rx="4" fill="#2b756f" stroke="#fff8e9" stroke-width="1"/><path d="M9 5v8M19 5v8" stroke="#364b56" stroke-width="4" stroke-linecap="round"/></g>
-<g id="wheels" visibility="hidden"><path d="M-11 13L4 13L-3 3Z" stroke="#e8664f" stroke-width="4" fill="none"/><circle cx="-11" cy="14" r="5" fill="#263e42" stroke="#fff7df" stroke-width="1.5"/><circle cx="5" cy="14" r="5" fill="#263e42" stroke="#fff7df" stroke-width="1.5"/></g>
-<g id="baby"><circle cx="-3" cy="-8" r="8" fill="#f3c798" stroke="#815943" stroke-width="1.5"/><path d="M-9 -12Q-5 -19 3 -13" stroke="#bd8652" stroke-width="3" fill="none"/><rect x="-10" y="0" width="14" height="11" rx="5" fill="#e1a245" stroke="#fff9e3" stroke-width="1.5"/><circle cx="-6" cy="-8" r="1.2" fill="#4a3e34"/><circle cx="0" cy="-8" r="1.2" fill="#4a3e34"/></g>
-<g id="rideTram" visibility="hidden"><rect x="-15" y="-9" width="34" height="20" rx="3" fill="#c94c48" stroke="#fff8e5" stroke-width="2"/><rect x="-11" y="-5" width="7" height="8" fill="#b9e5e7"/><rect x="-1" y="-5" width="7" height="8" fill="#b9e5e7"/><rect x="9" y="-5" width="7" height="8" fill="#b9e5e7"/></g>
-</g></g>
-</svg></div>
-<p class="mapcaption">Real public streets and landmarks; fictional home, nursery and friend locations. A caregiver accompanies every outing. Map is a game, not navigation.</p>
-<div class="travel"><span>Travel with a parent:</span><button class="mode selected" id="walk">👣 Walk</button><button class="mode" id="trike">🚲 Tricycle</button></div>
-<div id="locations"></div>
-</section>
-<div class="right">
-<section class="card"><div class="place"><h2 id="location"></h2><small id="progress"></small></div><p id="locationDesc"></p><p class="story" id="dayStory"></p><div class="calendarRow"><div id="timeline"></div><span class="stars">⭐ <span id="stars"></span></span></div><p id="actionHeading"></p><div id="actions"></div><div class="message" id="message" aria-live="polite"></div></section>
-<section class="card"><h3>🎒 Skill sticker book</h3><div class="stickers" id="skills"></div></section>
-<section class="card"><details><summary>📔 Little adventure journal</summary><ul id="journal"></ul></details></section>
-</div>
-</div>
-<footer><details><summary>About the game & map</summary><p>A fictional baby-year adventure set in 2026. Weather, activities and characters are imagined; the calendar advances between representative days. No precise home, school, or other private addresses are used. Map streets and public landmarks are derived from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a>. Neighbourhood inspiration: <a href="https://endover.ee/volta/en/volta-residentsid/asukoht/">Volta Quarter</a>, <a href="https://www.visittallinn.ee/eng/visitor/see-do/things-to-do/urban-nature/176788/kalamaja-park">Kalamaja Park</a>, <a href="https://www.visittallinn.ee/eng/visitor/ideas-tips/tips-and-guides/weather-in-tallinn">Tallinn seasons</a> and <a href="https://www.visittallinn.ee/eng/visitor/ideas-tips/tips-and-guides/self-guided-journey-through-kopli">Kopli tram route</a>. Game progress stays on this device.</p><button class="reset" id="resetGame">Start over</button></details></footer>
-</main>
-<script>
-"use strict";
-
-const DAYS=[
- {date:"10 Jan 2026",season:"winter",weather:"Snow • -4°C",goal:"snow",loc:"park",plan:"Build a tiny snow friend in Kalamaja Park.",story:"Snowflakes the size of tiny stars drift past the old factory roofs."},
- {date:"24 Feb 2026",season:"winter",weather:"Bright frost • -2°C",goal:"flags",loc:"oldtown",plan:"Visit Old Town and spot blue, black and white flags. Try the tram!",story:"It's Independence Day. Little flags appear along the streets."},
- {date:"18 Apr 2026",season:"spring",weather:"Puddles • +8°C",goal:"puddle",loc:"park",plan:"Find the biggest puddle without getting cold.",story:"The snow has disappeared. One puddle is mysteriously shaped like a duck."},
- {date:"23 May 2026",season:"spring",weather:"Breezy • +15°C",goal:"nursery",loc:"nursery",plan:"Say tere and play at the little kindergarten.",story:"A basket of colourful blocks is waiting at the fictional nursery."},
- {date:"23 Jun 2026",season:"summer",weather:"Long bright day • +21°C",goal:"picnic",loc:"park",plan:"Have a Midsummer picnic together.",story:"It feels as though the sun has forgotten to go to bed."},
- {date:"19 Jul 2026",season:"summer",weather:"Sea breeze • +22°C",goal:"boats",loc:"harbour",plan:"Count the little boats at Noblessner.",story:"A seagull seems convinced that it is the harbour captain."},
- {date:"12 Sep 2026",season:"autumn",weather:"Golden leaves • +15°C",goal:"leaf",loc:"park",plan:"Collect three different coloured leaves.",story:"A tiny wind spins leaves across the courtyard like a parade."},
- {date:"31 Oct 2026",season:"autumn",weather:"Rain • +7°C",goal:"playdate",loc:"friend",plan:"Visit a fictional friend for a rainy-day playdate.",story:"Raindrops tap at the windows. The toy dinosaurs are having a meeting."},
- {date:"24 Dec 2026",season:"winter",weather:"Twilight • -3°C",goal:"lights",loc:"oldtown",plan:"See the festive lights together in Old Town.",story:"Tallinn is glowing, and tiny paper stars hang above the cobblestones."}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#172732"><title>Toby's Tallinn • Little Adventure</title><style>
+*{box-sizing:border-box}html{background:#172732;color:#f8efd5;font-family:ui-monospace,Menlo,Consolas,monospace}body{margin:0;overscroll-behavior:none}button{font:inherit;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}main{max-width:850px;margin:auto;padding:14px 12px 22px}.eyebrow{font-size:10px;letter-spacing:3px;color:#8ca9a2}header{display:flex;align-items:flex-end;justify-content:space-between;margin:0 0 10px;gap:12px}h1{font-size:clamp(22px,5vw,36px);line-height:1;margin:6px 0;color:#ffe9aa;letter-spacing:-2px}.season{font-size:11px;text-align:right;white-space:nowrap;line-height:1.55}.screen{position:relative;border:4px solid #536a64;outline:3px solid #0e1c25;overflow:hidden;background:#0d2226;border-radius:4px;box-shadow:0 10px 24px #0005}canvas{width:100%;height:auto;display:block;image-rendering:pixelated;touch-action:none}.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:start;gap:4px;pointer-events:none}.tag{background:#13272aeb;color:#fff4d8;border:2px solid #e1cc91;padding:6px 8px;box-shadow:2px 3px #0005;font-size:clamp(10px,2.4vw,14px);line-height:1.2}.tag small{color:#c3df96;font-size:.8em}.near{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,2.4vw,13px);padding:4px 8px;color:#fff9cb;background:#142a35ee;border:1px solid #fff9cb;pointer-events:none}.dialog{position:absolute;bottom:8px;left:8px;right:8px;background:#ffecc5;color:#2d303a;border:3px solid #383946;box-shadow:0 0 0 2px #fff3d4,0 6px 0 #0005;padding:10px 12px;font-size:clamp(11px,3vw,16px);min-height:84px;cursor:pointer}.dialog b{display:block;color:#9e4936;margin-bottom:5px;font-size:.9em}.dialog em{display:block;text-align:right;font-size:.7em;color:#876447;font-style:normal;margin-top:5px}.dialog[hidden],.near[hidden]{display:none}.quest{display:flex;gap:10px;align-items:center;margin-top:12px;border:2px solid #536a64;background:#203943;padding:9px 11px;font-size:clamp(11px,2.8vw,15px);line-height:1.4}.quest .star{color:#fbdc6b;font-size:20px}.quest small{display:block;color:#a6c2b9;font-size:10px;text-transform:uppercase;letter-spacing:1px}.controls{display:flex;justify-content:space-between;align-items:center;margin:14px 0 9px;gap:14px}.pad{display:grid;grid-template-columns:repeat(3,clamp(43px,13vw,60px));grid-template-rows:repeat(3,clamp(34px,10vw,50px));gap:3px;touch-action:none}.pad button,.action{background:#314b53;color:#fdf4d7;border:2px solid #789685;border-radius:5px;box-shadow:0 4px #0e1c25;user-select:none;touch-action:none;font-size:23px}.pad button:active,.action:active,.pressed{background:#739477!important;transform:translateY(3px);box-shadow:none!important}.up{grid-column:2}.left{grid-row:2;grid-column:1}.right{grid-row:2;grid-column:3}.down{grid-row:3;grid-column:2}.center{grid-row:2;grid-column:2;display:grid;place-items:center;color:#567573;background:#223b44;border-radius:4px;font-size:20px}.actions{display:flex;align-items:center;gap:10px}.action{width:clamp(58px,19vw,84px);height:clamp(54px,16vw,76px);border-radius:14px;font-size:24px;font-weight:bold;background:#b75c4d;border-color:#ffc19d}.action.secondary{background:#476d70;border-color:#9ab7a2;font-size:21px}.action small{display:block;font-size:10px;font-weight:normal}.action:disabled{opacity:.45;cursor:default}.hint{font-size:11px;color:#a7c3bb;text-align:center;line-height:1.5}.footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:#839e9c;margin-top:10px}.footer button{border:0;background:transparent;color:#a5c4ba;text-decoration:underline;font-size:10px;touch-action:manipulation}.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.badge{display:flex;align-items:center;gap:4px;padding:4px 7px;background:#223d44;border:1px solid #4d6966;font-size:11px;color:#eacb72}.badge.locked{color:#72908c;opacity:.65}.win{position:absolute;inset:0;background:#142b36eb;display:grid;place-items:center;text-align:center;padding:20px}.win[hidden]{display:none}.win article{max-width:310px}.win h2{color:#ffe28c;font-size:clamp(20px,5vw,32px);line-height:1.25}.win button{margin-top:8px;padding:12px;background:#e8bc69;color:#2c3539;border:2px solid #fff4bf;font-weight:bold;touch-action:manipulation}.win p{font-size:13px;line-height:1.55}@media(min-width:700px){.controls{justify-content:center;gap:60px}.hint{font-size:12px}}@media(max-width:410px){main{padding:9px 8px 12px}.screen{border-width:3px}.controls{margin-top:10px}.quest{margin-top:10px}.footer{font-size:9px}}
+</style></head><body><main><header><div><div class="eyebrow">LITTLE ADVENTURE · 2026</div><h1>Toby's Tallinn</h1></div><div class="season" id="season"></div></header>
+<div class="screen" id="screen"><canvas id="game" width="320" height="240" aria-label="Explorable pixel-art map of Tallinn"></canvas><div class="hud"><span class="tag" id="place"></span><span class="tag" id="level"></span></div><div class="near" id="near" hidden></div><div class="dialog" id="dialog" role="dialog" aria-live="polite" hidden><b id="speaker"></b><span id="speech"></span><em>A / Space / tap to continue ▾</em></div><div class="win" id="win" hidden><article><div style="font-size:42px">★</div><h2>A little explorer!</h2><p>You found five badges, helped your neighbours, and made it home for the holidays. The streets are yours to explore.</p><button id="keep">Keep exploring</button></article></div></div>
+<div class="quest"><span class="star">★</span><div><small>Adventure journal</small><span id="quest"></span></div></div><div id="badges" class="badges"></div>
+<div class="controls"><div class="pad" aria-label="Movement controls"><button class="up" data-dir="up" aria-label="Move up">▲</button><button class="left" data-dir="left" aria-label="Move left">◀</button><div class="center">+</div><button class="right" data-dir="right" aria-label="Move right">▶</button><button class="down" data-dir="down" aria-label="Move down">▼</button></div><div class="actions"><button id="ride" class="action secondary" aria-label="Toggle tricycle" disabled>B<small>TRIKE</small></button><button id="talk" class="action" aria-label="Talk or interact">A<small>TALK</small></button></div></div>
+<div class="hint">Arrow keys / WASD to walk · Z / Space / Enter to talk · B to ride<br>On mobile, hold the arrows or tap a spot to walk there.</div><div class="footer"><span>Fictional characters & home · Map inspired by Tallinn · Progress saves on device</span><button id="reset">New game</button></div></main><script>
+'use strict';
+const W=50,H=38,T=16,VW=320,VH=240;
+const $=id=>document.getElementById(id);
+const canvas=$('game'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+const keys={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const tile=Array.from({length:H},()=>Array(W).fill('grass')),objects=[],blocked=new Set();
+const id=(x,y)=>x+','+y;
+function rect(x,y,w,h,t){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<W&&j<H)tile[j][i]=t}
+function obj(kind,x,y,w=1,h=1,color){objects.push({kind,x,y,w,h,color});for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)blocked.add(id(i,j))}
+function house(x,y,w,h,color,type='house'){rect(x-1,y+h,w+2,1,'pave');obj(type,x,y,w,h,color)}
+function tree(x,y,pine=false){obj(pine?'pine':'tree',x,y)}
+function sign(x,y,label){objects.push({kind:'sign',x,y,w:1,h:1,label});blocked.add(id(x,y))}
+function bench(x,y){obj('bench',x,y,2,1)}
+// Walkable public-neighbourhood-inspired layout; all residences are invented.
+rect(0,0,W,4,'water');rect(30,0,20,8,'water');rect(37,7,13,2,'water');rect(30,4,7,1,'water');
+rect(0,4,30,1,'sand');rect(30,8,7,1,'sand');rect(37,9,13,1,'sand');
+rect(33,4,3,7,'dock');rect(43,7,3,6,'dock');
+rect(0,18,W,3,'road');rect(0,17,W,1,'pave');rect(0,21,W,1,'pave');
+rect(23,5,3,33,'road');rect(22,5,1,33,'pave');rect(26,5,1,33,'pave');
+rect(0,29,W,2,'road');rect(0,28,W,1,'pave');rect(0,31,W,1,'pave');
+rect(2,5,2,31,'path');rect(6,15,16,2,'path');rect(7,6,12,9,'field');
+rect(5,5,16,1,'path');rect(5,6,2,9,'path');rect(19,6,2,9,'path');
+rect(10,11,1,1,'field');rect(14,10,1,1,'puddle');rect(17,9,1,1,'goal');
+rect(10,22,10,5,'court');rect(6,22,3,6,'path');rect(20,22,2,6,'path');
+rect(28,11,20,2,'pave');rect(28,9,4,8,'path');rect(28,14,20,3,'pave');
+rect(34,12,2,5,'path');rect(41,10,2,7,'path');rect(46,10,2,7,'path');
+rect(28,23,20,5,'cobble');rect(30,22,2,6,'cobble');rect(40,22,3,6,'cobble');
+rect(29,32,19,4,'cobble');rect(27,32,2,4,'cobble');rect(36,29,2,7,'cobble');
+rect(0,36,W,2,'grass');
+house(5,23,3,2,'brick');house(10,34,4,2,'brick');house(15,34,4,2,'wood');house(5,32,3,3,'wood');
+house(16,22,4,2,'wood');house(19,32,3,3,'brick');
+house(28,6,3,3,'brick','factory');house(32,13,3,3,'brick','factory');house(38,13,3,3,'wood');
+house(44,13,3,3,'brick');house(28,23,4,3,'old');house(33,23,4,2,'old');house(44,22,4,3,'old');
+house(30,33,3,2,'old');house(39,33,4,2,'old');house(45,33,3,2,'old');house(35,32,2,2,'old');
+for(const [x,y] of [[1,6],[1,11],[1,15],[1,23],[1,33],[5,7],[5,13],[20,5],[21,8],[21,12],[21,14],[8,5],[12,5],[16,5],[20,25],[21,26],[4,24],[4,26],[13,26],[15,26],[9,32],[20,36],[28,36],[34,36],[41,36],[46,36],[49,16],[49,26],[49,34],[27,8],[27,16],[48,11],[6,36],[12,36],[18,37]])tree(x,y, (x+y)%3!==0)
+bench(7,15);bench(36,15);bench(11,25);bench(33,27);sign(5,16,'KALAMAJA PARK');sign(3,27,'VOLTA');sign(37,10,'NOBLESSNER');sign(38,26,'VANALINN');
+obj('slide',12,22,2,1);obj('flower',18,25);obj('flower',3,32);
+for(let x=0;x<W;x++){blocked.add(id(x,0));blocked.add(id(x,H-1))}
+for(let y=0;y<H;y++){blocked.add(id(0,y));blocked.add(id(W-1,y))}
+const npc=[
+{id:'mum',name:'Mum',x:8,y:25,color:'#ad4a62',hair:'#503534',mark:true},
+{id:'kid',name:'Marten',x:10,y:15,color:'#d77334',hair:'#573b2b',mark:true},
+{id:'friend',name:'Sofia',x:17,y:25,color:'#c85a94',hair:'#372c34'},
+{id:'stroller',name:'Neighbour',x:20,y:16,color:'#857cbf',hair:'#423932'},
+{id:'dog',name:'Dog walker',x:29,y:16,color:'#487c95',hair:'#604734',mark:true},
+{id:'vendor',name:'Market keeper',x:43,y:25,color:'#a65535',hair:'#9d8b63',mark:true},
+{id:'tram',name:'Tram driver',x:25,y:27,color:'#3d698b',hair:'#52403b',mark:true},
+{id:'tram2',name:'Tram driver',x:38,y:28,color:'#3d698b',hair:'#52403b'},
+{id:'fisher',name:'Fisher',x:43,y:11,color:'#477d82',hair:'#c9b297'},
+{id:'gardener',name:'Gardener',x:6,y:14,color:'#5a914e',hair:'#71543d'},
+{id:'cat',name:'Miso the cat',x:34,y:9,color:'#dfb56f',mark:true,animal:true}
 ];
-const SKILLS=[
- {id:"steps",label:"First steps",icon:"👣",need:3},{id:"words",label:"Little words",icon:"💬",need:3},{id:"hands",label:"Block builder",icon:"🧱",need:3},{id:"balance",label:"Trike rider",icon:"🚲",need:3},{id:"friends",label:"Friendly wave",icon:"👋",need:3},{id:"nature",label:"Nature finder",icon:"🍃",need:3},{id:"curious",label:"Tiny explorer",icon:"🔎",need:3}
+const pickups=[{id:'teddy',name:'Lost teddy',x:14,y:24,kind:'teddy'},{id:'shell',name:'Pretty shell',x:31,y:9,kind:'shell'},{id:'leaf',name:'Golden leaf',x:6,y:7,kind:'leaf'},{id:'star',name:'Sea glass',x:45,y:10,kind:'gem'}];
+const bells=[{x:39,y:23,color:'#c85b59',name:'Red bell'},{x:41,y:23,color:'#e6c45b',name:'Yellow bell'},{x:43,y:23,color:'#5aa876',name:'Green bell'}];
+const badgeNames=['First steps','Football friend','Animal helper','Tram traveller','Winter explorer'];
+const quests=[
+'Talk to Mum outside the Volta home.',
+'Find your lost teddy in the courtyard to the east.',
+'Bring your teddy back to Mum.',
+'Ride north to Kalamaja Park. Talk to Marten.',
+'Push the football into the golden goal. Walk into the ball to kick it.',
+'Talk to Marten to celebrate your goal.',
+'Follow the main street east to the dog walker.',
+'Find Miso the cat at the harbour, north and east.',
+'Bring Miso back to the dog walker.',
+'Go south to the Volta tram stop and talk to the driver.',
+'Find the market keeper in the Old Town square.',
+'Ring the three coloured bells: red, green, yellow.',
+'Talk to the market keeper for your winter star.',
+'Bring your winter star home to Mum.',
+'All five badges collected! Explore, or find the three hidden treasures.'
 ];
-const PLACES={
- home:{title:"Volta home",short:"Home",icon:"🏠",inside:true,description:"A fictional, cosy home somewhere in Volta. A caregiver is always nearby."},
- courtyard:{title:"Volta courtyard",short:"Courtyard",icon:"🛝",inside:false,description:"Brick buildings, little play areas and a quiet place to ride with a parent."},
- nursery:{title:"Little Acorn nursery",short:"Nursery",icon:"🧸",inside:true,description:"A fictional kindergarten with teachers, toys and friends."},
- park:{title:"Kalamaja Park",short:"Park",icon:"🌳",inside:false,description:"Tall trees, paths, a playground and plenty of tiny discoveries."},
- arsenal:{title:"Arsenal Centre",short:"Arsenal",icon:"🛍️",inside:true,description:"A warm place to pick up groceries and take a snack break."},
- harbour:{title:"Noblessner harbour",short:"Harbour",icon:"⛵",inside:false,description:"The Baltic Sea, boats and the former shipyard buildings."},
- tram:{title:"Volta tram stop",short:"Volta tram",icon:"🚋",inside:false,description:"Watch the trams on Kopli; ride with a parent towards Balti jaam."},
- station:{title:"Balti jaam",short:"Balti jaam",icon:"🚉",inside:false,description:"Trams, the train station and a short walk to the medieval city."},
- oldtown:{title:"Old Town",short:"Old Town",icon:"🏰",inside:false,description:"Cobblestones, towers and the Town Hall Square."},
- friend:{title:"A friend's playroom",short:"Friend",icon:"🎈",inside:true,description:"An imaginary friend and a cosy playroom, not a real address."}
-};
-function a(id,icon,name,mins,changes={},xp={},message=""){return {id,icon,name,mins,changes,xp,message}}
-const ACTIONS={
- home:[a("eat","🥣","Have breakfast or a snack",30,{food:42,joy:6},{},"A tummy full of good food."),a("nap","💤","Take a nap",85,{energy:53,warmth:12,joy:5,health:8},{},"A parent tucks Toby in."),a("coat","🧥","Put on a warm coat",10,{warmth:38},{},"Snug as a little bear."),a("story","📖","Read a picture book",35,{joy:14,energy:-3},{words:2,curious:1},"Toby points at a picture and tries a new sound."),a("blocks","🧱","Stack blocks",35,{joy:14,energy:-4},{hands:2},"A three-block tower! It wobbles, then tumbles."),a("steps","👣","Practise first steps",30,{joy:12,energy:-7},{steps:2},"One little step, then another, with a parent close by.")],
- courtyard:[a("pedal","🚲","Practise on the tricycle",35,{joy:18,energy:-8},{balance:2,steps:1},"A parent helps Toby steer around the little courtyard."),a("sandbox","🪣","Play in the sand",35,{joy:15,energy:-5},{hands:2,curious:1},"A wobbly sand tower appears."),a("stroller","👶","Wave to a stroller baby",20,{joy:13},{friends:2,words:1},"The other baby waves back!"),a("cat","🐈","Watch the neighbourhood cat",25,{joy:12},{nature:1,curious:2},"A cat sits on a wall and blinks slowly. Toby watches from a safe distance.")],
- nursery:[a("nursery","🧸","Say tere and play",55,{joy:18,energy:-7},{friends:2,words:2},"A friendly teacher helps Toby join the circle."),a("blocks","🧱","Build a block town",40,{joy:14,energy:-5},{hands:2},"The little toy town has a tall tower."),a("nurserysnack","🍎","Snack with the other kids",30,{food:32,joy:10},{friends:1},"A caregiver shares a snack."),a("nurseryrest","💤","Quiet time",60,{energy:40,joy:8},{},"Everyone gets a cosy break.")],
- park:[a("snow","⛄","Build a snow friend",45,{joy:22,energy:-9,warmth:-8},{hands:2,nature:1},"The snow friend has a pinecone nose."),a("puddle","💧","Splash gently in puddles",35,{joy:20,energy:-7,warmth:-5},{steps:1,curious:2},"Splash! The duck-shaped puddle wiggles."),a("picnic","🧺","Have a family picnic",50,{food:32,joy:17,energy:5},{friends:1,nature:1},"A picnic blanket, snacks and the long Estonian daylight."),a("leaf","🍁","Collect colourful leaves",40,{joy:18,energy:-7},{nature:2,hands:1},"Red, gold and brown leaves go into a little basket."),a("ball","⚽","Kick a soft ball with the kids",35,{joy:17,energy:-10},{steps:2,friends:1},"The children pass a soft ball to Toby, with a parent helping."),a("dog","🐕","Say hi to a dog walker",20,{joy:12},{friends:2,nature:1},"Toby waves. The caregiver asks the owner whether the dog is friendly."),a("swing","🛝","Play at the playground",30,{joy:15,energy:-6},{balance:1,steps:1},"A parent gives a gentle push.")],
- arsenal:[a("market","🍎","Choose fruit with a parent",35,{food:26,joy:12},{words:1,curious:1},"Apples, pears and little oranges."),a("cafe","🥣","Warm snack break",40,{food:35,warmth:32,energy:6,joy:10},{},"A break indoors warms little hands."),a("stroller","👶","Wave to another baby",20,{joy:11},{friends:2,words:1},"Two tiny explorers wave at each other.")],
- harbour:[a("boats","⛵","Count the boats",35,{joy:18,energy:-4},{curious:2,words:2},"One boat, two boats, three boats! A seagull watches."),a("gull","🐦","Watch the funny seagull",20,{joy:14},{nature:2,curious:1},"A seagull struts as though it owns the whole harbour."),a("cafe","🥣","Warm up with a snack",40,{food:36,warmth:32,energy:7,joy:8},{},"Warm hands and a happy tummy."),a("boatwalk","👣","Walk along the promenade",40,{joy:13,energy:-5},{steps:2,nature:1},"Toby rides or walks beside a caregiver, well away from the water's edge.")],
- tram:[a("bell","🚋","Listen to the tram bell",20,{joy:10},{curious:2,words:1},"Ding-ding! Toby tries to copy the sound.")],
- station:[a("trains","🚆","Watch the trains",25,{joy:14},{curious:2,words:1},"Little wheels, big wheels, and a train that seems endless."),a("market","🍏","Visit the market with a parent",35,{food:24,joy:10},{words:1,curious:1},"A parent points out all the colours.")],
- oldtown:[a("flags","🇪🇪","Spot the Estonian flags",45,{joy:18,energy:-4},{curious:2,words:1},"Blue, black and white flags flutter above the square."),a("lights","✨","Look at the festive lights",40,{joy:24,energy:-5,warmth:-4},{curious:2,words:1},"A little star lights up above the cobblestones."),a("towers","🏰","Look for the old towers",35,{joy:13,energy:-5},{curious:2,words:1},"A tower looks just like a giant upside-down ice cream cone."),a("cafe","🥣","Stop somewhere warm",40,{food:30,warmth:38,energy:10,joy:8},{},"A cosy indoor rest before heading home.")],
- friend:[a("playdate","🎈","Share toys on a playdate",55,{joy:22,energy:-7},{friends:2,hands:1},"Toby and an imaginary little friend take turns with the toys."),a("blocks","🧱","Build a tower together",35,{joy:15,energy:-5},{hands:2,friends:1},"The tower is taller than a teddy bear."),a("snack","🍐","Share a snack with caregivers",25,{food:30,joy:9},{friends:1},"A caregiver makes sure everyone has a snack.")]
-};
-const SPECIAL=new Set(["snow","flags","puddle","picnic","leaf","lights"]);
-function available(s){return ACTIONS[s.place].filter(x=>!SPECIAL.has(x.id)||DAYS[s.day].goal===x.id)}
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function newState(){
- return {day:0,time:480,place:"home",mode:"walk",coat:false,needs:{food:84,energy:88,warmth:90,joy:75,health:100},
-   skills:Object.fromEntries(SKILLS.map(k=>[k.id,0])),star:false,stars:0,rescues:0,turns:0,seen:[],log:[],stage:"play",
-   message:"Good morning! Pick somewhere on the map or start with breakfast.",memories:[]};
+function fresh(){return {x:8,y:26,dir:'up',stage:0,ride:false,treasures:[],ball:{x:11,y:10},following:false,bells:0,won:false}}
+function recover(){try{const p=JSON.parse(localStorage.getItem('toby-pixel-rpg-v1'));if(p&&Number.isInteger(p.stage)&&p.stage>=0&&p.stage<=14&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=1&&p.x<W-1&&p.y>=1&&p.y<H-1)return {...fresh(),...p}}catch{}return fresh()}
+let s=recover(),px=s.x,py=s.y,fromX=px,fromY=py,stepStart=0,stepEnd=0,path=[],held=[],last=0,now=0,dialog=null,catX=s.x-1,catY=s.y,prevX=s.x,prevY=s.y,toast='',toastUntil=0,camX=0,camY=0;
+function save(){try{localStorage.setItem('toby-pixel-rpg-v1',JSON.stringify(s))}catch{}}
+function activeNPC(n){return n.id!=='cat'||(s.stage<=7&&!s.following)}
+function npcAt(x,y){return npc.find(n=>activeNPC(n)&&n.x===x&&n.y===y)}
+function walkable(x,y,ballPass=false){return x>0&&y>0&&x<W-1&&y<H-1&&!blocked.has(id(x,y))&&tile[y][x]!=='water'&&tile[y][x]!=='puddle'&&!npcAt(x,y)&&(!ballPass|| (x>=7&&x<=18&&y>=6&&y<=14))}
+function isBall(x,y){return s.stage===4&&s.ball.x===x&&s.ball.y===y}
+function canPush(x,y){return walkable(x,y,true)}
+function season(){return s.stage<3?0:s.stage<6?1:s.stage<10?2:s.stage<13?3:4}
+function area(x=s.x,y=s.y){if(x>=28&&y<=17)return 'Noblessner';if(x>=28&&y>=22)return 'Old Town';if(y<18&&x<23)return 'Kalamaja Park';if(y>=22&&x<23)return 'Volta';return 'Kopli Street'}
+function countBadges(){return [3,6,9,10,13].filter(n=>s.stage>=n).length}
+function sync(){const se=[['10 JAN','WINTER'],['18 APR','SPRING'],['13 JUL','SUMMER'],['10 OCT','AUTUMN'],['24 DEC','WINTER']][season()];$('season').innerHTML=se[0]+' 2026<br>✦ '+se[1];$('place').innerHTML=area()+'<br><small>'+(['Baby','Little walker','Trike rider','Neighbourhood helper','Town explorer','Little explorer'][countBadges()])+'</small>';$('level').innerHTML='★ '+countBadges()+'/5<br><small>◆ '+s.treasures.length+'/3</small>';$('quest').textContent=quests[s.stage]+(pointOfInterest()?'  ['+compass()+']':'');$('badges').innerHTML=badgeNames.map((b,i)=>'<span class="badge '+(i<countBadges()?'':'locked')+'">'+(i<countBadges()?'★':'☆')+' '+b+'</span>').join('');$('ride').disabled=s.stage<3;$('ride').innerHTML=s.ride?'B<small>WALK</small>':'B<small>TRIKE</small>';save()}
+function advance(stage){s.stage=stage;sync()}
+function say(who,...lines){path=[];held=[];document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));dialog={who,lines,i:0};$('speaker').textContent=who;$('speech').textContent=lines[0];$('dialog').hidden=false;$('near').hidden=true}
+function nextDialog(){if(!dialog)return;if(++dialog.i===dialog.lines.length){dialog=null;$('dialog').hidden=true;if(s.stage===14&&!s.won){s.won=true;save();$('win').hidden=false}}else $('speech').textContent=dialog.lines[dialog.i]}
+function finish(){advance(14);say('Mum','You rode a tram, scored a goal, helped a cat, and brought winter home!','Happy holidays, little adventurer. Look at all the things you can do now!')}
+function teleport(x,y){s.x=x;s.y=y;px=fromX=x;py=fromY=y;stepEnd=0;path=[];camX=x*T+8-VW/2;camY=y*T+8-VH/2;sync()}
+function interact(n){
+switch(n.id){
+case 'mum':
+ if(s.stage===0){advance(1);say('Mum','Good morning, Toby! Your teddy is missing. We must have left it in the courtyard yesterday.','Walk east to the playground, find him, then bring him back. I’m coming with you.');}
+ else if(s.stage===2){advance(3);say('Mum','Teddy! Well done, little explorer. You earned the First Steps badge.','Your tricycle is ready! Press B to ride faster. Let’s visit the children in Kalamaja Park.');}
+ else if(s.stage===13){finish()}
+ else if(s.stage===1){say('Mum','Try the courtyard just east of here, beside the yellow slide.')}
+ else if(s.stage===14){say('Mum','Happy holidays! There are still three little treasures to discover.')}
+ else {say('Mum','What a good little explorer! Follow the adventure in your journal.')}
+ break;
+case 'kid':
+ if(s.stage===3){s.ball={x:11,y:10};advance(4);say('Marten','Hey Toby! Want to score a goal?','Walk into the ball to push it. Go round the puddle and into the golden net! If you get stuck, talk to me.')}
+ else if(s.stage===4){s.ball={x:11,y:10};save();say('Marten','I put the ball back in the middle. Try another route around the puddle.')}
+ else if(s.stage===5){advance(6);say('Marten','GOOOAL! You’re on our team! Football Friend badge unlocked.','There’s a person with a dog to the east who looks worried. Can you help them?')}
+ else if(s.stage<3)say('Marten','Hi! Come back after you’ve found your teddy.');
+ else say('Marten','Best goal of the year, Toby!');
+ break;
+case 'dog':
+ if(s.stage===6){advance(7);say('Dog walker','Woof! This is Noki. Our friend Miso the cat went missing near the wooden pier.','Could you go north-east to the harbour and call Miso?')}
+ else if(s.stage===7)say('Dog walker','Miso likes the pier north-east of here. Look for an orange tail by the water.');
+ else if(s.stage===8){s.following=false;advance(9);say('Dog walker','Miso! You found her! Thank you, Toby. Animal Helper badge unlocked.','Here’s a little tram ticket. Go south to Volta’s tram driver and visit the Old Town.')}
+ else say('Dog walker','Noki says woof! Shall we wave? 👋');
+ break;
+case 'cat':
+ if(s.stage===7){s.following=true;catX=n.x;catY=n.y;advance(8);say('Miso','Mrrrow!','She rubs against your boot. Miso will follow you back to the dog walker.')}
+ else say('Miso','Mrrrp. The orange cat flicks her tail.');
+ break;
+case 'tram':
+ if(s.stage===9){advance(10);teleport(38,27);say('Tram driver','Ding ding! Next stop: Old Town! Tram Traveller badge unlocked.','Follow the cobbled square east to the market keeper.')}
+ else if(s.stage>=10){teleport(38,27);say('Tram driver','Ding ding! Welcome to Old Town.')}
+ else say('Tram driver','Tere! The tram runs to Old Town. You’ll need a ticket first.');
+ break;
+case 'tram2':
+ if(s.stage>=10){teleport(24,27);say('Tram driver','Ding ding! Back at Volta.')}
+ else say('Tram driver','Tere! Get a ticket at the Volta stop.');
+ break;
+case 'vendor':
+ if(s.stage===10){advance(11);say('Market keeper','Welcome, little tram traveller! Our winter star only lights when the bells are rung in the right order.','The order is RED, GREEN, YELLOW. Ring each bell in the square, then come tell me.')}
+ else if(s.stage===11)say('Market keeper','Red first, green second, yellow last. You can try again if you forget.');
+ else if(s.stage===12){advance(13);say('Market keeper','The bells have lit the winter star! Winter Explorer badge unlocked.','Take this star home to Mum. The tram driver just west of the square can take you back.')}
+ else if(s.stage<10)say('Market keeper','Hello there! Come see me after you take your first tram.');else say('Market keeper','Häid pühi! Happy holidays, Toby!');
+ break;
+case 'friend':say('Sofia','Hi Toby! Look at my tower. I made it all by myself!','I heard someone left a teddy near the slide.');break;
+case 'stroller':say('Neighbour','Tere, Toby! My baby is sleeping. Wave quietly!');break;
+case 'fisher':say('Fisher','The sea is full of little treasures after the storms. Look near the water!');break;
+case 'gardener':say('Gardener','Look at the trees changing colour! The park changes with the seasons.');break;
 }
-function addLog(s,text){s.log.unshift(text);s.log=s.log.slice(0,5);s.message=text}
-function gain(s,xp){
- let newly=[];for(let k of Object.keys(xp||{})){const spec=SKILLS.find(q=>q.id===k);if(!spec)continue;const before=s.skills[k];s.skills[k]=clamp(before+xp[k],0,spec.need);if(before<spec.need&&s.skills[k]===spec.need)newly.push(spec.icon+" "+spec.label)}
- return newly;
 }
-function bump(s,changes){for(let [k,d] of Object.entries(changes))s.needs[k]=clamp(s.needs[k]+d,0,100)}
-function advance(s,mins,outside){
- s.time+=mins;s.turns++;
- const scale=mins/60,season=DAYS[s.day].season;
- const chill=outside?(season==="winter"?(s.coat?3:12):season==="autumn"?(s.coat?2:6):season==="spring"?(s.coat?1:4):1): -1.5;
- bump(s,{food:-5*scale,energy:-4*scale,warmth:-chill*scale,joy:-1.6*scale});
+function pickup(p){if(p.id==='teddy'){if(s.stage===1){advance(2);say('Toby','Teddy! Found you!','Bring him back to Mum for your first badge.')}else say('Toby','A soft little teddy.');return}if(!s.treasures.includes(p.id)){s.treasures.push(p.id);sync();say('Treasure found!','You found '+p.name.toLowerCase()+'. '+s.treasures.length+' of 3 hidden treasures!')}}
+function ring(b){if(s.stage!==11){say(b.name,'Ding!');return}const match=['Red bell','Green bell','Yellow bell'][s.bells];if(b.name!==match){s.bells=0;save();say(b.name,'Clunk! Wrong order. Try red, green, yellow again.');return}++s.bells;save();if(s.bells===3){advance(12);say(b.name,'Ding! The winter star is shining! Talk to the market keeper.')}else say(b.name,'Ding! '+s.bells+' of 3 bells.')}
+function target(){
+ const [dx,dy]=keys[s.dir],fx=s.x+dx,fy=s.y+dy;
+ const candidates=[...npc.filter(activeNPC).map(n=>({...n,type:'npc'})),...pickups.filter(p=>p.id==='teddy'?s.stage===1:!s.treasures.includes(p.id)).map(p=>({...p,type:'pickup'})),...bells.map(b=>({...b,type:'bell'})),...objects.filter(o=>o.kind==='sign').map(o=>({...o,type:'sign',name:o.label}))];
+ return candidates.find(c=>c.x===fx&&c.y===fy)||candidates.find(c=>Math.abs(c.x-s.x)+Math.abs(c.y-s.y)<=1);
 }
-function finishDay(s,rescue=false){
- if(s.stage!=="play")return;s.stage="evening";
- let summary=s.star?"You did the family plan!":"A busy day, and it's okay if not every plan happened.";
- s.memories.push({day:s.day,star:s.star,care:rescue?"Extra care":"Safe and sound"});
- s.message=summary+" Time for a cuddle, supper and bedtime.";
+function action(){if(!$('win').hidden)return;if(dialog){nextDialog();return}const t=target();if(!t){if(s.stage===4&&Math.abs(s.x-s.ball.x)+Math.abs(s.y-s.ball.y)<=1){const dx=s.ball.x-s.x,dy=s.ball.y-s.y;const d=Object.keys(keys).find(k=>keys[k][0]===dx&&keys[k][1]===dy);if(d)move(d,performance.now());return}return}
+ if(t.type==='npc')interact(t);else if(t.type==='pickup')pickup(t);else if(t.type==='bell')ring(t);else say(t.name,'You are here: '+t.name+'.');
 }
-function care(s){
- if(s.stage!=="play")return;
- let n=s.needs;const worst=Math.min(n.food,n.energy,n.warmth);
- if(worst<20)bump(s,{health:-9});else if(worst>50)bump(s,{health:3});
- if(worst<=7||n.health<=35){
-  s.rescues++;s.place="home";s.coat=false;bump(s,{food:60,energy:58,warmth:64,joy:20,health:60});s.message="A caregiver noticed Toby needed help. Warm clothes, a snack and a nap. Safe at home.";
-  s.time+=75;if(s.time>=1110)finishDay(s,true);return;
- }
- if(s.time>=1110){s.place="home";finishDay(s)}
+function ride(){if(s.stage>=3&&!dialog){s.ride=!s.ride;sync()}}
+function move(d,t){
+ if(dialog||!$('win').hidden||t<stepEnd)return false;
+ const [dx,dy]=keys[d];s.dir=d;const x=s.x+dx,y=s.y+dy;
+ if(!walkable(x,y)){save();return false}
+ if(isBall(x,y)){const bx=x+dx,by=y+dy;if(!canPush(bx,by))return false;s.ball={x:bx,y:by};if(tile[by][bx]==='goal'){advance(5);toast='GOOOAL! ★';toastUntil=t+1800}}
+ prevX=s.x;prevY=s.y;fromX=px;fromY=py;s.x=x;s.y=y;stepStart=t;stepEnd=t+(s.ride?68:120);sync();return true
 }
-function act(s,action){
- if(s.stage!=="play")return;
- advance(s,action.mins,!PLACES[s.place].inside);
- bump(s,action.changes);
- if(action.id==="coat")s.coat=true;
- let badges=gain(s,action.xp);
- let msg=action.message;
- if(DAYS[s.day].goal===action.id&&DAYS[s.day].loc===s.place&&!s.star){s.star=true;s.stars++;msg+=" ⭐ Family plan complete!"}
- if(badges.length)msg+=" New skill: "+badges.join(", ")+"!";
- addLog(s,msg);care(s);
-}
-function travel(s,dest,distance,tram=false){
- if(s.stage!=="play"||dest===s.place)return;
- let slow=tram?18:Math.max(10,Math.round(distance*(s.mode==="trike"?.09:.18)/5)*5);
- if(tram){advance(s,slow,false);bump(s,{warmth:8,joy:6});gain(s,{curious:1})}
- else{advance(s,slow,true);if(s.mode==="trike"){bump(s,{energy:-3,joy:5});gain(s,{balance:1})}}
- s.place=dest;let text=tram?"Ding-ding! You rode the tram with a caregiver.":s.mode==="trike"?"Wheee! You rode the assisted tricycle with a caregiver.":"You toddled or walked with a caregiver.";
- addLog(s,text+" Arrived at "+PLACES[dest].title+".");care(s);
-}
-function nextDay(s){
- if(s.stage!=="evening")return;
- if(s.day===DAYS.length-1){s.stage="complete";s.message="A whole year of little adventures!";return}
- s.day++;s.time=480;s.place="home";s.coat=false;s.star=false;s.turns=0;s.stage="play";s.seen=[];s.needs={food:84,energy:88,warmth:90,joy:75,health:100};s.message=DAYS[s.day].story;
+function pathTo(tx,ty){
+ if(tx<1||ty<1||tx>=W-1||ty>=H-1)return;
+ // If tapping a character or obstacle, walk to an adjacent tile.
+ const end=[];if(walkable(tx,ty)&&!isBall(tx,ty))end.push(id(tx,ty));else for(const [dx,dy] of Object.values(keys))if(walkable(tx+dx,ty+dy)&&!isBall(tx+dx,ty+dy))end.push(id(tx+dx,ty+dy));
+ const q=[[s.x,s.y,[]]],seen=new Set([id(s.x,s.y)]);for(let i=0;i<q.length;i++){const [x,y,p]=q[i];if(end.includes(id(x,y))){path=p;return}for(const [d,[dx,dy]] of Object.entries(keys)){const xx=x+dx,yy=y+dy,k=id(xx,yy);if(!seen.has(k)&&walkable(xx,yy)&&!isBall(xx,yy)){seen.add(k);q.push([xx,yy,[...p,d]])}}}path=[];
 }
 
-
-const MAP={"roads":[["Rannamäe tee",[[612,410],[621,406],[630,406],[642,413]],1],["Nunne",[[447,515],[440,503]],1],["",[[462,531],[493,527]],0],["Kopli",[[430,467],[405,467],[369,446]],1],["Telliskivi",[[182,583],[234,534]],1],["Põhja pst",[[496,417],[475,429],[460,451]],1],["",[[496,417],[517,439]],0],["",[[496,417],[425,411]],0],["Vana-Kalamaja",[[425,411],[430,467]],1],["",[[520,442],[540,465]],0],["",[[505,567],[509,567],[529,548],[541,528]],0],["",[[497,547],[496,527]],0],["",[[507,580],[528,575],[541,569],[568,536]],0],["",[[535,509],[524,495]],0],["",[[581,443],[573,440],[546,470]],0],["",[[581,447],[605,445]],0],["",[[595,475],[574,466]],0],["",[[568,477],[582,485]],0],["",[[525,487],[510,492],[510,494]],0],["",[[618,486],[601,500],[594,499]],0],["",[[601,500],[603,504],[601,538],[599,548],[593,557]],0],["",[[625,452],[623,452],[618,465],[618,495],[625,592],[629,595]],0],["",[[549,566],[581,553],[596,553]],0],["",[[512,580],[515,581]],0],["",[[528,575],[530,585]],0],["",[[540,569],[544,583]],0],["",[[534,602],[521,603],[507,609]],0],["",[[507,580],[507,591],[496,612]],0],["",[[532,544],[552,547],[556,550]],0],["Vabriku",[[369,446],[328,420],[296,410],[228,376],[207,361],[179,329]],1],["",[[261,434],[276,401],[339,315],[344,306],[348,286]],0],["",[[594,499],[601,487]],0],["",[[607,530],[602,530]],0],["",[[505,580],[502,581]],0],["",[[430,612],[431,602]],0],["",[[451,596],[458,577],[462,573]],0],["Salme",[[303,282],[238,378]],1],["",[[302,411],[311,395],[336,362]],0],["",[[313,453],[312,449],[326,420]],0],["",[[326,420],[376,344]],0],["",[[439,506],[449,509]],0],["",[[541,528],[529,525],[496,527]],0],["",[[541,528],[556,492],[568,477],[577,458]],0],["Põhja pst",[[653,384],[601,372]],1],["",[[278,490],[284,493],[306,496],[362,488],[367,491],[411,478],[414,475],[414,468]],0],["",[[592,596],[578,596]],0],["",[[502,581],[499,582]],0],["",[[499,582],[473,627]],0],["",[[515,581],[527,592],[530,592]],0],["",[[546,567],[551,578]],0],["",[[551,581],[551,582]],0],["",[[551,578],[551,581]],0],["",[[616,585],[617,585]],0],["",[[466,550],[466,551]],0],["",[[465,551],[464,552]],0],["",[[463,552],[462,553]],0],["",[[447,557],[462,553]],0],["",[[469,565],[476,565]],0],["",[[470,583],[478,578],[482,566],[476,565]],0],["",[[552,500],[574,515]],0],["",[[431,602],[432,595]],0],["",[[431,592],[451,596]],0],["",[[449,576],[450,587],[453,592]],0],["",[[462,573],[469,565]],0],["",[[483,577],[476,594],[460,607]],0],["",[[432,595],[429,586]],0],["",[[616,563],[601,560]],0],["Vana-Kalamaja",[[494,219],[465,251],[450,277],[434,315],[415,399]],1],["",[[585,431],[592,431],[604,425],[610,427]],0],["",[[402,420],[369,446]],0],["",[[546,470],[535,482],[525,487]],0],["Telliskivi",[[234,534],[270,498]],1],["Telliskivi",[[295,472],[306,460]],1],["Kopli",[[171,381],[201,407],[305,455],[306,460]],1],["",[[631,487],[618,486]],0],["Nunne",[[447,515],[475,541],[487,546],[497,547]],1],["Nunne",[[437,505],[447,515]],1],["Kopli",[[369,446],[313,453]],1],["",[[611,423],[612,410]],0],["",[[292,380],[281,373],[276,364],[256,351]],0],["",[[441,517],[439,515],[439,506]],0],["",[[451,596],[455,609]],0],["",[[614,616],[617,595],[617,568],[614,557]],0],["",[[587,487],[603,460],[610,427]],0],["",[[568,536],[578,523]],0],["",[[501,503],[496,527]],0],["",[[587,487],[574,515],[568,536]],0],["",[[460,451],[450,437]],0],["",[[610,427],[611,424]],0],["Rannamäe tee",[[440,503],[453,492]],1],["",[[439,506],[432,500]],0],["Toompuiestee",[[360,568],[369,556],[397,531]],1],["",[[581,443],[584,435]],0],["",[[546,470],[563,484]],0],["",[[540,465],[546,470]],0],["",[[531,555],[540,561]],0],["",[[526,551],[527,552]],0],["",[[540,561],[542,563]],0],["",[[542,563],[544,564]],0],["",[[527,552],[531,555]],0],["",[[593,557],[569,598],[564,612]],0],["",[[613,585],[616,585]],0],["",[[458,350],[464,358],[457,368],[455,377]],0],["Rannamäe tee",[[503,455],[519,444]],1],["Põhja pst",[[524,357],[507,392]],1],["Rannamäe tee",[[468,481],[503,455]],1],["Põhja pst",[[587,370],[612,376],[615,386],[619,387]],1],["",[[608,530],[607,530]],0],["",[[621,528],[608,530]],0],["",[[556,581],[565,581],[577,585]],0],["",[[553,603],[552,608],[564,612]],0],["",[[551,582],[556,581]],0],["",[[556,581],[553,600]],0],["",[[551,582],[530,585],[530,592],[534,602]],0],["",[[537,604],[539,599],[553,603],[553,600]],0],["Niine",[[424,362],[427,369],[507,392]],1],["",[[272,496],[287,509]],0],["",[[367,491],[352,494],[352,500],[359,513],[352,518],[350,523],[339,534],[327,543]],0],["",[[612,410],[614,394]],0],["Telliskivi",[[306,460],[313,453]],1],["",[[196,612],[223,584]],0],["",[[284,513],[282,516]],0],["",[[282,516],[285,514]],0],["",[[285,512],[284,513]],0],["",[[285,514],[286,513]],0],["",[[287,509],[285,512]],0],["",[[286,513],[287,509]],0],["",[[611,424],[611,423]],0],["",[[493,527],[494,527]],0],["",[[496,527],[494,527]],0],["Rannamäe tee",[[519,444],[527,438],[545,442],[556,440],[612,410]],1],["Põhja pst",[[507,392],[496,417]],1],["",[[505,580],[507,580]],0],["Kopli",[[460,451],[430,467]],1],["",[[380,399],[392,405],[402,420]],0],["",[[534,602],[544,583]],0],["",[[530,592],[539,599]],0],["",[[591,583],[613,585]],0],["",[[583,575],[592,577],[591,583]],0],["",[[534,602],[536,604]],0],["",[[578,523],[594,499]],0],["",[[544,583],[553,603]],0],["",[[601,487],[606,475]],0],["Nunne",[[497,547],[503,552],[505,567]],1],["Nunne",[[505,567],[505,580]],1],["",[[577,458],[581,443]],0],["Toompuiestee",[[437,505],[440,503]],1],["Toompuiestee",[[431,506],[409,521]],1],["Toompuiestee",[[416,519],[437,505]],1],["Toompuiestee",[[339,615],[360,568]],1],["Toompuiestee",[[391,533],[365,557],[345,595]],1],["Toompuiestee",[[409,521],[404,523]],1],["Rannamäe tee",[[450,491],[437,501]],1],["Rannamäe tee",[[517,442],[469,478]],1],["",[[450,437],[439,425]],0],["Rannamäe tee",[[463,482],[450,491]],1],["Toompuiestee",[[397,531],[411,522]],1],["",[[584,435],[585,431]],0],["Salme",[[237,380],[220,416]],1],["",[[425,411],[415,412]],0],["Rannamäe tee",[[517,439],[517,442]],1],["Rannamäe tee",[[469,478],[463,482]],1],["Toompuiestee",[[437,501],[431,506]],1],["",[[583,485],[587,487]],0],["",[[582,485],[583,485]],0],["",[[601,560],[593,557]],0],["Rannamäe tee",[[453,492],[468,481]],1],["",[[547,513],[535,509]],0],["",[[524,495],[525,487]],0],["Telliskivi",[[270,498],[295,472]],1],["",[[444,480],[457,470],[443,478],[444,480]],0],["",[[415,412],[402,420]],0],["Nunne",[[440,503],[437,501]],1],["Nunne",[[437,501],[437,505]],1],["Toompuiestee",[[404,523],[391,533]],1],["Toompuiestee",[[411,522],[416,519]],1],["Toompuiestee",[[345,595],[334,620]],1],["Salme",[[238,378],[237,380]],1],["",[[457,593],[470,583]],0],["",[[453,592],[457,593]],0],["",[[541,569],[549,566]],0],["",[[510,494],[509,498],[502,500],[501,503]],0],["",[[416,409],[427,410],[426,404],[424,404],[427,399],[415,399],[416,409]],0],["",[[614,557],[609,542]],0],["Põhja pst",[[619,387],[626,390]],1],["Vana-Kalamaja",[[415,399],[415,412]],1],["",[[282,516],[279,518],[301,552]],0],["Tööstuse",[[222,215],[156,159]],1],["Volta",[[148,361],[259,248]],1],["Tööstuse",[[290,271],[368,341],[419,357],[424,362]],1],["",[[524,357],[385,290],[348,286],[290,271]],0],["",[[61,366],[44,373],[37,366],[-14,388]],0],["",[[199,567],[153,538],[114,509],[92,431],[45,333],[35,321],[-6,286],[-9,286]],0],["",[[368,341],[377,323],[375,316],[387,291]],0],["Kungla",[[171,381],[254,298],[283,265]],1],["Kungla",[[331,207],[336,208],[341,213]],1],["",[[222,330],[252,358]],0],["",[[236,314],[249,326]],0],["",[[253,299],[275,320],[336,362]],0],["",[[369,253],[373,251],[409,205]],0],["",[[135,141],[137,138],[126,112],[116,96],[104,83],[103,77]],0],["Kopli",[[112,329],[32,274],[-17,234]],1],["Kungla",[[283,265],[314,203]],1],["Peetri",[[232,204],[241,197],[260,166],[260,149]],1],["Tööstuse",[[78,93],[62,79]],1],["",[[294,119],[334,142],[353,146]],0],["",[[276,123],[268,118]],0],["Kalaranna",[[256,145],[213,141],[180,148],[165,154]],1],["Kalaranna",[[264,146],[256,145]],1],["Kalaranna",[[437,189],[366,162],[333,155],[264,146]],1],["",[[349,159],[358,123]],0],["",[[393,198],[380,191],[370,189],[361,192],[356,199],[356,204]],0],["Salme",[[355,205],[341,213]],1],["Erika",[[-17,234],[75,96]],1],["Tööstuse",[[151,154],[128,135]],1],["Vesilennuki",[[407,155],[406,152],[358,123]],1],["",[[146,284],[121,263],[105,253],[101,246],[102,242],[114,229],[117,216],[123,209],[114,199],[117,196]],0],["",[[146,284],[192,317]],0],["Peetri",[[283,112],[299,88],[308,84]],1],["",[[369,253],[384,285]],0],["",[[356,204],[355,205]],0],["",[[369,85],[362,100],[358,123]],0],["",[[268,118],[255,139]],0],["",[[255,139],[236,128],[238,124]],0],["Vesilennuki",[[358,123],[353,122],[308,93]],1],["",[[176,247],[117,196]],0],["",[[142,218],[178,179]],0],["Tööstuse",[[62,79],[48,67],[29,63],[-80,50],[-105,51]],1],["Erika",[[75,96],[78,93]],1],["",[[283,112],[294,119]],0],["",[[238,124],[250,107],[268,118]],0],["Peetri",[[275,129],[276,123]],1],["Peetri",[[272,131],[275,129]],1],["Peetri",[[260,149],[261,144]],1],["Peetri",[[261,144],[272,131]],1],["Peetri",[[276,123],[283,112]],1],["",[[357,206],[358,213],[376,227]],0],["Tööstuse",[[156,159],[151,154]],1],["Kalaranna",[[165,154],[156,159]],1],["Tööstuse",[[128,135],[78,93]],1],["Vesilennuki",[[308,84],[308,93]],1],["Kopli",[[171,381],[148,361]],1],["Tööstuse",[[283,265],[259,248]],1],["",[[156,159],[126,183],[115,197]],0],["Salme",[[341,213],[303,282]],1],["Tööstuse",[[259,248],[222,215]],1],["Tööstuse",[[290,271],[283,265]],1],["Peetri",[[222,215],[232,204]],1],["Kungla",[[314,203],[331,207]],1],["",[[348,222],[369,253]],0],["Kopli",[[148,361],[112,329]],1],["",[[158,228],[167,219],[172,225]],0],["",[[341,213],[348,222]],0],["",[[355,205],[357,206]],0],["",[[222,286],[187,256]],0],["",[[187,256],[176,247]],0],["",[[176,247],[187,256]],0],["",[[511,227],[505,221],[498,218],[494,219]],0],["",[[475,240],[510,268],[537,294],[548,300]],0],["",[[556,318],[548,322],[506,307],[482,297],[450,279]],0],["",[[444,292],[425,283],[386,234]],0],["",[[411,302],[424,282]],0],["",[[454,271],[400,218]],0],["",[[466,251],[450,240],[417,209],[409,205]],0],["Vesilennuki",[[407,155],[445,156]],1],["",[[417,209],[431,198],[435,188]],0],["Põhja pst",[[587,370],[524,357]],1],["Kalaranna",[[596,327],[578,313],[566,298],[544,248],[537,238],[527,228],[497,212]],1],["",[[377,323],[393,327],[402,326],[418,331],[420,335],[429,338]],0],["",[[409,205],[393,198]],0],["",[[596,344],[579,328]],0],["",[[589,360],[560,324],[548,300]],0],["Vesilennuki",[[449,156],[445,156]],1],["",[[387,291],[384,285]],0],["",[[384,285],[381,289]],0],["Kalasadama",[[589,361],[587,370]],1],["",[[650,348],[641,348],[609,333]],0],["Kalasadama",[[599,338],[589,361]],1],["Põhja pst",[[601,372],[589,370]],1],["Kalaranna",[[446,192],[437,189]],1],["Kalaranna",[[497,212],[467,202],[446,192]],1],["Vesilennuki",[[446,192],[444,185]],1],["",[[609,333],[600,333]],0],["Vesilennuki",[[444,185],[442,188],[437,189]],1],["Vesilennuki",[[445,156],[444,185]],1],["Kalasadama",[[606,320],[599,331]],1],["Kalasadama",[[628,298],[620,300],[606,320]],1],["",[[386,234],[376,227]],0],["",[[548,300],[528,256],[511,227]],0],["Kalasadama",[[599,331],[599,338]],1],["Kalaranna",[[599,331],[596,327]],1],["",[[600,321],[597,322],[578,306],[578,303],[595,290],[626,272],[592,254],[574,249]],0],["",[[519,193],[528,215]],0],["Kalasadama",[[648,296],[628,298]],1],["Põhja pst",[[589,370],[587,370]],1],["",[[574,249],[541,233],[528,215]],0]],"parks":[["Tornide väljak",[[444,501],[519,445],[536,465],[543,471],[537,476],[534,475],[534,479],[521,483],[520,481],[506,487],[497,498],[492,508],[488,508],[490,525],[473,527],[472,517],[461,523],[458,523],[446,508],[444,501]]],["Kalamaja kalmistupark",[[231,219],[266,160],[306,163],[307,157],[351,164],[348,192],[338,192],[335,204],[332,205],[322,202],[325,190],[322,189],[315,189],[311,201],[298,198],[273,255],[257,242],[258,239],[255,240],[231,219]]]],"coast":[[687,229],[686,222],[681,222],[681,226],[679,227],[679,223],[676,223],[677,227],[674,227],[674,223],[669,223],[670,230],[664,231],[666,263],[650,264],[649,271],[639,276],[636,282],[601,298],[600,299],[605,317],[595,319],[581,306],[580,303],[598,290],[635,270],[633,266],[632,268],[627,268],[618,261],[625,248],[624,247],[616,260],[611,256],[610,249],[579,245],[553,233],[539,224],[533,212],[524,201],[522,195],[523,191],[519,185],[513,171],[513,166],[509,159],[484,136],[468,129],[459,121],[458,100],[457,109],[453,110],[451,107],[451,101],[449,97],[452,36],[457,34],[433,9],[403,9],[402,13],[432,11],[449,29],[446,82],[376,78],[374,78],[374,81],[369,81],[363,77],[364,76],[357,70],[353,70],[348,67],[348,64],[346,65],[327,53],[308,83],[303,80],[302,81],[284,109],[255,91],[273,59],[274,60],[277,56],[276,55],[292,26],[290,24],[261,75],[246,105],[238,100],[236,102],[233,100],[234,98],[228,94],[212,117],[131,65],[110,35],[114,31],[117,35],[114,29],[105,-41],[106,-42]],"tram":[[[-592,-43],[-537,12],[-528,19],[-520,22],[-509,22],[-471,15],[-403,12],[-382,13],[-163,61],[-152,67],[-139,80],[-83,143],[-39,195],[-34,202],[-24,223],[-16,232],[-13,240],[7,260],[38,284],[118,338],[197,407],[302,457],[309,457],[318,454],[328,453],[369,451],[403,471],[417,472],[437,470],[470,451]],[[470,450],[435,469],[417,471],[404,470],[369,450],[328,452],[303,456],[207,411],[189,399],[116,335],[38,283],[7,258],[-12,239],[-15,232],[-25,219],[-33,201],[-39,193],[-89,135],[-147,70],[-154,64],[-167,59],[-387,11],[-475,14],[-508,21],[-519,21],[-528,18],[-541,7],[-631,-84],[-661,-110]],[[470,451],[485,440],[502,422],[513,405],[526,379],[531,374],[544,373],[576,380]],[[587,382],[539,371],[527,375],[512,405],[501,422],[486,438],[470,450]],[[576,380],[618,392],[635,400],[639,404]],[[639,402],[620,392],[594,383],[587,382]],[[245,177],[255,163]]],"places":{"home":[189,222],"courtyard":[170,179],"nursery":[222,258],"park":[299,202],"arsenal":[71,138],"harbour":[313,85],"tram":[157,371],"station":[424,470],"oldtown":[541,595],"friend":[345,317]},"routes":{"home|nursery":[[189,222],[185,222],[198,233],[184,251],[221,282],[240,262],[222,258]],"home|park":[[189,222],[185,222],[198,233],[184,251],[222,282],[255,248],[255,240],[292,193],[303,195],[299,202]],"home|tram":[[189,222],[185,222],[198,233],[184,251],[219,284],[198,306],[191,322],[153,360],[157,371]],"home|station":[[189,222],[185,222],[198,233],[184,251],[219,284],[183,330],[205,354],[243,384],[296,410],[328,420],[406,469],[417,469],[419,474],[424,470]],"home|oldtown":[[189,222],[185,222],[198,233],[184,251],[219,284],[183,330],[205,354],[243,384],[296,410],[328,420],[405,467],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"courtyard|home":[[170,179],[175,182],[162,198],[182,220],[189,222]],"courtyard|nursery":[[170,179],[180,182],[255,246],[240,262],[222,258]],"courtyard|park":[[170,179],[180,182],[231,220],[249,210],[253,200],[277,212],[292,193],[303,195],[299,202]],"courtyard|harbour":[[170,179],[174,178],[158,163],[161,159],[187,149],[220,144],[239,146],[240,140],[254,140],[268,118],[276,123],[302,85],[313,85]],"courtyard|tram":[[170,179],[175,182],[162,198],[174,211],[167,219],[184,235],[178,245],[219,284],[198,306],[191,322],[153,360],[157,371]],"courtyard|station":[[170,179],[180,182],[283,265],[368,341],[423,360],[420,400],[426,414],[431,472],[424,470]],"courtyard|oldtown":[[170,179],[180,182],[283,265],[368,341],[423,360],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"courtyard|friend":[[170,179],[180,182],[339,316],[345,317]],"nursery|park":[[222,258],[240,262],[255,248],[255,240],[292,193],[303,195],[299,202]],"nursery|tram":[[222,258],[240,262],[198,306],[191,322],[153,360],[157,371]],"nursery|station":[[222,258],[240,262],[254,249],[260,251],[368,341],[423,360],[420,400],[426,414],[431,472],[424,470]],"nursery|oldtown":[[222,258],[240,262],[254,249],[260,251],[368,341],[423,360],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"park|tram":[[299,202],[303,195],[292,193],[255,240],[255,248],[198,306],[191,322],[153,360],[157,371]],"park|station":[[299,202],[303,195],[336,208],[369,252],[387,292],[433,315],[420,385],[431,472],[424,470]],"arsenal|home":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[158,163],[175,179],[162,198],[182,220],[189,222]],"arsenal|courtyard":[[71,138],[71,144],[78,150],[118,177],[121,188],[155,161],[174,178],[170,179]],"arsenal|nursery":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[255,246],[240,262],[222,258]],"arsenal|park":[[71,138],[71,144],[78,150],[118,177],[121,188],[156,159],[187,149],[230,145],[232,151],[268,162],[261,179],[303,195],[299,202]],"arsenal|harbour":[[71,138],[71,144],[84,153],[108,122],[151,154],[183,143],[254,140],[268,118],[276,123],[302,85],[313,85]],"arsenal|tram":[[71,138],[71,144],[78,150],[118,177],[121,188],[103,218],[89,256],[86,278],[91,313],[113,328],[157,371]],"arsenal|station":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[368,341],[421,358],[424,367],[420,400],[426,414],[431,472],[424,470]],"arsenal|oldtown":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[368,341],[421,358],[424,367],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"arsenal|friend":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[339,316],[345,317]],"harbour|home":[[313,85],[302,85],[276,123],[268,118],[254,140],[240,140],[239,146],[220,144],[187,149],[161,159],[158,163],[175,179],[162,198],[182,220],[189,222]],"harbour|nursery":[[313,85],[299,88],[260,146],[260,161],[268,162],[249,210],[267,226],[255,240],[255,248],[240,262],[222,258]],"harbour|park":[[313,85],[299,88],[259,151],[260,161],[268,162],[261,179],[303,195],[299,202]],"harbour|tram":[[313,85],[299,88],[260,146],[260,161],[268,162],[249,210],[267,226],[255,240],[258,243],[153,360],[157,371]],"harbour|station":[[313,85],[308,84],[308,93],[357,125],[352,156],[356,157],[355,163],[363,165],[352,164],[351,188],[359,195],[358,213],[386,233],[425,283],[444,292],[420,385],[431,472],[424,470]],"harbour|oldtown":[[313,85],[308,84],[308,93],[357,125],[352,156],[356,157],[355,163],[363,165],[352,164],[351,188],[359,195],[358,213],[386,233],[425,283],[444,292],[420,385],[430,467],[441,497],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"station|tram":[[424,470],[416,473],[417,469],[398,466],[363,448],[311,449],[309,454],[304,453],[201,407],[156,367],[157,371]],"oldtown|park":[[541,595],[539,599],[515,581],[505,580],[503,552],[467,532],[447,509],[433,478],[426,414],[420,400],[423,359],[433,315],[387,292],[369,252],[336,208],[303,195],[299,202]],"oldtown|tram":[[541,595],[539,599],[515,581],[505,580],[503,552],[472,539],[442,510],[434,511],[407,477],[393,480],[355,458],[322,455],[321,449],[311,449],[308,454],[258,434],[201,407],[156,367],[157,371]],"oldtown|station":[[541,595],[539,599],[515,581],[505,580],[503,552],[467,532],[447,509],[432,474],[424,470]],"friend|home":[[345,317],[338,316],[303,284],[254,249],[221,282],[184,251],[198,233],[185,222],[189,222]],"friend|nursery":[[345,317],[338,316],[260,251],[254,249],[240,262],[222,258]],"friend|park":[[345,317],[339,316],[283,265],[313,201],[303,195],[299,202]],"friend|harbour":[[345,317],[339,316],[255,240],[267,226],[249,210],[268,162],[260,161],[261,144],[275,129],[299,88],[313,85]],"friend|tram":[[345,317],[338,316],[283,270],[171,379],[156,367],[157,371]],"friend|station":[[345,317],[369,340],[423,360],[420,400],[426,414],[431,472],[424,470]],"friend|oldtown":[[345,317],[369,340],[423,360],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]]},"labels":[["Kopli",231,421,30],["Volta",210,298,-46],["Vabriku",263,393,32],["Kalaranna",366,162,14],["Peetri",260,166,-63],["Kungla",236,314,-46],["Põhja pst",531,358,12],["Telliskivi",205,562,-43],["Vana-Kalamaja",436,311,-66],["Tööstuse",180,129,15]]};
-const NPCS=[
- {id:"stroller",place:"courtyard",title:"A parent & baby",icon:"👶",offset:[-35,40],action:"stroller"},
- {id:"cat",place:"courtyard",title:"Neighbourhood cat",icon:"🐈",offset:[42,-18],action:"cat"},
- {id:"dog",place:"park",title:"Dog walker",icon:"🐕",offset:[42,-30],action:"dog"},
- {id:"ball",place:"park",title:"Kids playing football",icon:"⚽",offset:[55,29],action:"ball"}
+const palettes=[
+{grass:'#cbd9d1',shade:'#b6c7bb',light:'#e6eee6',path:'#bcae93',tree:'#496c66',leaf:'#84a39a',water:'#739ab0',wave:'#a9c8d2'},
+{grass:'#91b963',shade:'#7fa34e',light:'#bfd586',path:'#d5b68b',tree:'#386b4d',leaf:'#7eb669',water:'#429bb0',wave:'#83cad1'},
+{grass:'#80ad59',shade:'#71964e',light:'#a8c96e',path:'#d3b285',tree:'#2f6950',leaf:'#70ac61',water:'#408da6',wave:'#80c9d3'},
+{grass:'#b3aa65',shade:'#a49a5b',light:'#dbca87',path:'#c7a17c',tree:'#95583a',leaf:'#d28c48',water:'#6594a6',wave:'#abd3d8'},
+{grass:'#cbd9d1',shade:'#b3c5bf',light:'#ecf2e7',path:'#bcae93',tree:'#496c66',leaf:'#84a39a',water:'#6f94b1',wave:'#a9c8d2'}
 ];
-let state=newState(),busy=false,travelAnim=null,highlight=null;const STORE="toby-baby-year-v1";
-const el=id=>document.getElementById(id);
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
-function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(_){}}
-function restore(){try{let s=JSON.parse(localStorage.getItem(STORE)||"null");if(s&&Number.isInteger(s.day)&&s.day>=0&&s.day<DAYS.length&&PLACES[s.place]&&["play","evening","complete"].includes(s.stage)&&s.needs&&s.skills&&Array.isArray(s.memories)&&Array.isArray(s.log)){state={...newState(),...s}}}catch(_){}}
-const path=pts=>pts.map((p,i)=>(i?"L":"M")+p.join(" ")).join(" ");
-const points=pts=>pts.map(p=>p.join(",")).join(" ");
-function svgEl(tag,attrs={},text=null){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(let[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;return n}
-function buildMap(){
- const sea=MAP.coast.concat([[0,0],[640,0]]);
- el("sea").setAttribute("points",points(sea));el("seaClipShape").setAttribute("points",points(sea));
- const parks=el("parks"),minor=el("minorRoads"),major=el("majorRoads"),rails=el("rails"),labels=el("roadLabels"),landmarks=el("landmarks"),npcs=el("npcs");
- for(let [name,p] of MAP.parks){parks.append(svgEl("polygon",{points:points(p),class:"parkshape"}));if(name.includes("Kalamaja")){for(let i=0;i<12;i++){let x=280+(i*29%55),y=172+(i*17%50);parks.append(svgEl("g",{transform:"translate("+x+" "+y+")",class:"tree"},null));let g=parks.lastChild;g.append(svgEl("rect",{x:-2,y:4,width:4,height:9,fill:"#8c674a"}),svgEl("circle",{r:7,fill:"var(--tree)"}),svgEl("circle",{cx:-3,cy:-3,r:4,fill:"var(--treeLight)"}))}}}
- for(let [name,pts,m] of MAP.roads){let v=svgEl("path",{d:path(pts),class:m?"roadMajor":"roadMinor"});(m?major:minor).append(v)}
- for(let pts of MAP.tram){rails.append(svgEl("path",{d:path(pts),class:"rail"}))}
- for(let [name,x,y,angle] of MAP.labels)labels.append(svgEl("text",{x,y,transform:"rotate("+angle+" "+x+" "+y+")",class:"roadLabel"},name));
- for(let id of Object.keys(PLACES)){
-  const [x,y]=MAP.places[id],p=PLACES[id],g=svgEl("g",{transform:"translate("+x+" "+y+")",class:"pin",tabindex:"0",role:"button","aria-label":"Visit "+p.title,"data-place":id});
-  g.append(svgEl("circle",{r:20,class:"pinDisc"}),svgEl("text",{y:8,class:"pinIcon"},p.icon),svgEl("text",{y:["oldtown","harbour","courtyard"].includes(id)?-30:id==="home"?5:34,x:id==="home"?-26:0,"text-anchor":id==="home"?"end":"middle",class:"pinLabel"},p.short));landmarks.append(g);
-  g.addEventListener("click",()=>go(id));g.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();go(id)}});
+const r=(x,y,n=0)=>((Math.imul(x+19,92821)^Math.imul(y+71,68917)^Math.imul(n+11,1376312589))>>>0)%997/997;
+const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
+function tileDraw(x,y,p,t){
+ const X=x*T,Y=y*T,kind=tile[y][x],q=r(x,y);
+ if(kind==='water'){box(X,Y,T,T,p.water);const z=(x*3+y*5+Math.floor(t/350))%13;box(X+z,Y+3,4,1,p.wave);box(X+(z+7)%12,Y+11,3,1,p.wave);return}
+ if(kind==='dock'){box(X,Y,T,T,'#a97b55');box(X,Y,T,1,'#674d41');box(X+6,Y,1,T,'#866448');box(X+1,Y+4,1,1,'#edd3a1');return}
+ if(kind==='sand'){box(X,Y,T,T,'#ddc39a');box(X+4,Y+5,2,1,'#b9a17c');box(X+11,Y+13,1,1,'#eee0b7');return}
+ if(kind==='road'){box(X,Y,T,T,'#737b7b');box(X+q*12,Y+4,2,1,'#657171');if(y===19||y===30){box(X+2,Y+7,7,1,'#b7b5a1')}if(x===24||x===25){box(X+2,Y,1,T,'#424e52');box(X+3,Y,1,T,'#c7c3ab');box(X+12,Y,1,T,'#424e52');box(X+13,Y,1,T,'#c7c3ab');if(y%2===0)box(X+1,Y+8,14,2,'#9b9180')}return}
+ if(kind==='pave'||kind==='cobble'){box(X,Y,T,T,kind==='cobble'?'#b9a795':'#c8c0ab');for(let j=0;j<T;j+=4){box(X,Y+j,T,1,'#a79c8a');for(let i=(j%8?0:4);i<T;i+=8)box(X+i,Y+j,1,4,'#a79c8a')}return}
+ if(kind==='path'||kind==='court'){box(X,Y,T,T,kind==='court'?'#ddc18d':p.path);box(X+q*12,Y+(r(x,y,1)*12),2,1,'#a9947d');if(kind==='court'&&q>.75)box(X+9,Y+10,1,1,'#f3d9af');return}
+ if(kind==='field'||kind==='goal'||kind==='puddle'){box(X,Y,T,T,(x%2===0)?'#7aa76d':'#83b474');if(x===7||x===18||y===6||y===14){box(X+(x===18?14:0),Y,(x===7||x===18)?2:T,(y===6||y===14)?2:T,'#e7e8ba')}if(kind==='goal'){box(X+1,Y+1,14,2,'#f8db6e');box(X+1,Y+1,2,14,'#f8db6e');box(X+13,Y+1,2,14,'#f8db6e');for(let z=4;z<14;z+=3){box(X+z,Y+2,1,10,'#b3cfaa');box(X+3,Y+z,10,1,'#b3cfaa')}}if(kind==='puddle'){box(X+1,Y+4,14,9,'#557e9c');box(X+3,Y+6,10,5,'#81b5be');box(X+5,Y+7,4,1,'#c4e3df')}return}
+ box(X,Y,T,T,p.grass);const xx=X+Math.floor(q*13),yy=Y+Math.floor(r(x,y,2)*13);box(xx,yy,2,1,p.shade);if(q>.6){box(xx+1,yy-2,1,3,p.shade);box(X+12,Y+3,1,1,p.light)}if(q>.96&&season()!==0&&season()!==4){box(X+5,Y+7,2,2,'#fff2b0');box(X+4,Y+8,4,1,'#fff2b0');box(X+6,Y+8,1,1,'#dc9f51')}
+}
+function drawObject(o,p){
+ const x=o.x*T,y=o.y*T,w=o.w*T,h=o.h*T,k=o.kind;
+ if(['house','old','factory'].includes(k)){
+ const style=o.color==='brick'?['#b56c50','#a05243','#764039','#d78c67']:o.color==='old'?['#e3b989','#bd714c','#8d473c','#f5d399']:['#e5bf7c','#6a8a88','#415d64','#f4d49b'];
+ box(x+3,y+4,w,h+3,'#334f4b60');box(x,y+6,w,h-6,'#795449');box(x+1,y+8,w-2,h-9,style[0]);const base=y+Math.floor(h*.46);
+ box(x-1,y,w+2,Math.floor(h*.5),style[2]);box(x+1,y+2,w-2,Math.floor(h*.4),style[1]);box(x+2,y+2,w-4,2,style[3]);
+ for(let i=3;i<w-3;i+=4)box(x+i,y+4,1,Math.floor(h*.35)-3,style[2]);box(x-1,base,w+2,3,style[2]);
+ if(season()===0||season()===4){box(x,y+1,w,3,'#ecf2e7');box(x+3,y+4,w-6,1,'#d2e0d9')}
+ for(let i=5;i<w-6;i+=13){box(x+i,base+5,8,8,'#5e5a56');box(x+i+1,base+6,6,6,'#b5d6ce');box(x+i+3,base+6,1,6,'#f3ddb0');box(x+i+1,base+9,6,1,'#f3ddb0')}
+ box(x+w/2-4,y+h-11,8,11,'#664c3d');box(x+w/2-3,y+h-10,6,10,'#9d7855');box(x+w/2+1,y+h-5,1,1,'#ffde84');
+ if(k==='factory'){box(x+w-9,y-9,7,14,'#884c43');box(x+w-10,y-10,9,3,'#a46b57');for(let i=0;i<4;i++)box(x+w-8,y-7+i*3,5,1,'#6f443e')}
+ if(k==='old'){box(x+3,y-3,8,6,style[2]);box(x+5,y-5,4,3,style[1])}return
  }
- for(let npc of NPCS){
-  const [x,y]=MAP.places[npc.place],g=svgEl("g",{transform:"translate("+(x+npc.offset[0])+" "+(y+npc.offset[1])+")",role:"button",tabindex:"0",class:"npc","aria-label":"Meet "+npc.title,"data-npc":npc.id});
-  g.append(svgEl("circle",{r:15,fill:"#fff7da",stroke:"#b79a70","stroke-width":2}),svgEl("text",{y:6,class:"npcIcon"},npc.icon));npcs.append(g);
-  const meet=()=>{highlight=npc.action;go(npc.place,false,true)};
-  g.addEventListener("click",meet);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();meet()}});
+ if(k==='tree'||k==='pine'){
+ box(x+2,y+12,13,4,'#3e5a5566');box(x+6,y+5,4,11,'#86664a');box(x+7,y+6,1,9,'#c18d5a');
+ if(k==='pine'){box(x+7,y-10,2,3,p.tree);box(x+5,y-7,6,4,p.tree);box(x+3,y-3,10,5,p.tree);box(x+1,y+2,14,6,p.tree);box(x+5,y-6,3,2,p.leaf);box(x+3,y+3,6,2,p.leaf)}
+ else {box(x+4,y-8,8,3,p.tree);box(x+1,y-5,14,9,p.tree);box(x-1,y-1,18,8,p.tree);box(x+3,y+7,11,3,p.tree);box(x+3,y-5,8,6,p.leaf);box(x+1,y+1,5,4,p.leaf);box(x+10,y+2,4,3,p.leaf)}
+ if(season()===0||season()===4){box(x+4,y-7,7,2,'#eff4eb');box(x+1,y+1,7,2,'#e5eee7');box(x+9,y+3,5,2,'#e5eee7')}return
  }
+ if(k==='bench'){box(x+2,y+5,28,4,'#674b42');box(x+2,y+9,28,3,'#aa7853');box(x+4,y+12,3,3,'#654e42');box(x+25,y+12,3,3,'#654e42');return}
+ if(k==='sign'){box(x+7,y+4,2,11,'#826750');box(x+1,y,14,8,'#624d3a');box(x+2,y+1,12,6,'#e9cb8b');box(x+4,y+3,8,1,'#8e7757');return}
+ if(k==='slide'){box(x+3,y+1,15,3,'#cc623e');box(x+4,y+4,2,12,'#8f5040');box(x+14,y+3,3,10,'#aa6531');for(let i=3;i<15;i+=3)box(x+5,y+i,10,1,'#f6b85f');for(let i=0;i<9;i++)box(x+17+i,y+3+i,5,2,'#eec456');return}
+ if(k==='flower'){box(x+3,y+8,10,6,'#b57f59');box(x+4,y+6,8,4,'#365d46');box(x+5,y+5,3,3,'#edb554');box(x+9,y+5,3,3,'#f4e3ae')}
 }
-function route(a,b){
- if(a===b)return [MAP.places[a]];const key=a<b?a+"|"+b:b+"|"+a,points=MAP.routes[key]||[MAP.places[a],MAP.places[b]];
- return a<b?points:points.slice().reverse();
+function sprite(x,y,color,hair,dir,t,walking=false,baby=false,cycling=false){
+ const a=walking?Math.floor(t/95)%2:0,dx=dir==='left'?-1:dir==='right'?1:0;
+ box(x+2,y+13,12,3,'#253d4a60');
+ if(cycling){box(x+1,y+10,5,5,'#39434d');box(x+11,y+10,5,5,'#39434d');box(x+2,y+11,3,3,'#c3d0c3');box(x+12,y+11,3,3,'#c3d0c3');box(x+4,y+10,8,2,'#cd674e');box(x+8,y+7,2,5,'#e0b768')}
+ else {box(x+4,y+12+a,3,3,'#3c4656');box(x+9,y+12-a,3,3,'#3c4656')}
+ box(x+4,y+6,8,baby?6:7,color);box(x+3,y+7,2,4,'#edbc94');box(x+11,y+7,2,4,'#edbc94');box(x+5,y+9,6,2,'#e3c88a');
+ box(x+3,y-2,10,7,hair);box(x+4,y-4,8,3,hair);box(x+4,y+1,8,5,'#efbf98');
+ if(dir==='up'){box(x+4,y-1,8,6,hair);box(x+6,y+5,4,1,'#d5a27e')}
+ else if(dx){box(x+7+dx*3,y+2,1,2,'#41373a');box(x+7+dx*3,y+4,2,1,'#bd8065')}
+ else {box(x+5,y+2,1,1,'#41373a');box(x+10,y+2,1,1,'#41373a');box(x+7,y+4,2,1,'#b67c65')}
+ if(baby){box(x+3,y-3,10,3,'#d96650');box(x+4,y-5,8,2,'#ee9870');box(x+10,y-4,3,2,'#fff0c2')}
 }
-function dist(pts){let d=0;for(let i=1;i<pts.length;i++)d+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return d}
-function position(pts,t){
- if(pts.length===1)return pts[0];let left=dist(pts)*t;
- for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(left<=d||i===pts.length-1){let f=clamp(left/(d||1),0,1);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}left-=d}return pts[pts.length-1];
+function animal(x,y,cat=true){
+ box(x+1,y+12,14,2,'#253d4a60');const c=cat?'#dd9b60':'#bc8660',dark=cat?'#8f653e':'#634c42';
+ box(x+3,y+6,10,6,c);box(x+2,y+4,6,6,c);box(x+2,y+3,2,3,dark);box(x+6,y+3,2,3,dark);box(x+3,y+6,1,1,'#362f32');box(x+4,y+10,2,3,dark);box(x+10,y+10,2,3,dark);box(x+12,y+5,3,2,c);box(x+14,y+2,2,4,dark);box(x+4,y+8,2,2,'#f1dab0')
 }
-function setPlayer(pos,mode=state.mode,tram=false){
- let [x,y]=pos;el("player").setAttribute("transform","translate("+x+" "+y+")");
- el("wheels").setAttribute("visibility",mode==="trike"&&!tram?"visible":"hidden");
- el("rideTram").setAttribute("visibility",tram?"visible":"hidden");
- el("baby").setAttribute("visibility",tram?"hidden":"visible");
- el("carer").setAttribute("visibility",tram?"hidden":"visible");
+function itemDraw(x,y,kind,t,c){
+ const dy=Math.floor(Math.sin(t/180+x)*1.5);y+=dy;box(x+4,y+13,8,2,'#314f4a66');
+ if(kind==='teddy'){box(x+3,y+3,10,9,'#b6804f');box(x+2,y+1,4,4,'#b6804f');box(x+10,y+1,4,4,'#b6804f');box(x+5,y+10,6,4,'#a66e46');box(x+5,y+7,6,4,'#efc892');box(x+5,y+5,1,1,'#573d37');box(x+10,y+5,1,1,'#573d37');box(x+7,y+8,2,1,'#573d37')}
+ else if(kind==='bell'){box(x+6,y+2,4,2,'#ab8658');box(x+3,y+4,10,8,c);box(x+1,y+11,14,2,c);box(x+7,y+13,2,2,'#a78357')}
+ else if(kind==='ball'){box(x+4,y+3,8,10,'#fff0d3');box(x+2,y+5,12,6,'#fff0d3');box(x+6,y+5,4,4,'#344757');box(x+3,y+9,2,2,'#344757');box(x+11,y+8,2,2,'#344757')}
+ else{const c=kind==='leaf'?'#deac53':kind==='shell'?'#f5d5bf':'#8ee1c2';box(x+5,y+4,6,8,c);box(x+3,y+7,10,3,c);box(x+6,y+5,3,2,'#fff8df');box(x+6,y+11,2,2,'#ba8d5b')}
 }
-function go(dest,tram=false,meet=false){
- if(busy||state.stage!=="play")return;
- if(dest===state.place){render();if(meet)el("actionHeading").scrollIntoView({behavior:"smooth",block:"nearest"});return}
- let origin=state.place,pts=route(origin,dest),d=dist(pts);busy=true;el("routeTrace").setAttribute("d",path(pts));render();
- const begin=performance.now(),duration=tram?900:Math.min(1200,Math.max(400,d*(state.mode==="trike"?1.5:2.6)));
- function frame(now){let t=clamp((now-begin)/duration,0,1);setPlayer(position(pts,t),state.mode,tram);
-  if(t<1){requestAnimationFrame(frame);return}
-  travel(state,dest,d,tram);busy=false;el("routeTrace").setAttribute("d","");render();save();
-  if(meet)el("actionHeading").scrollIntoView({behavior:"smooth",block:"nearest"});
- }
- requestAnimationFrame(frame);
+function marker(x,y,c,t){box(x+4,y-15+Math.floor(Math.sin(t/300)*2),8,8,'#383d46');box(x+5,y-14+Math.floor(Math.sin(t/300)*2),6,6,c);box(x+7,y-13+Math.floor(Math.sin(t/300)*2),2,3,'#694d3c');box(x+7,y-9+Math.floor(Math.sin(t/300)*2),2,1,'#694d3c')}
+function required(){return ({0:'mum',2:'mum',3:'kid',5:'kid',6:'dog',7:'cat',8:'dog',9:'tram',10:'vendor',12:'vendor',13:'mum'})[s.stage]}
+function pointOfInterest(){if(s.stage===1)return pickups[0];if(s.stage===4)return s.ball;if(s.stage===11)return bells.find(b=>b.name===['Red bell','Green bell','Yellow bell'][s.bells]);return npc.find(n=>n.id===required())}
+function compass(){
+ const p=pointOfInterest();if(!p)return '';const dx=p.x-s.x,dy=p.y-s.y;if(Math.abs(dx)+Math.abs(dy)<2)return 'NEARBY';const a=(dy<-1?'N':dy>1?'S':'')+(dx<-1?'W':dx>1?'E':'');return a+' · '+(Math.abs(dx)+Math.abs(dy))+' steps'
 }
-function setMode(mode){if(busy||state.stage!=="play")return;state.mode=mode;state.message=mode==="trike"?"Helmet on! A caregiver pushes or walks alongside the tricycle.":"A little walk with a caregiver.";render();save()}
-const meters=[["food","🥣","Food"],["energy","💤","Energy"],["warmth","🧥","Warmth"],["joy","☀️","Joy"],["health","❤️","Health"]];
-const skillIcon=k=>(SKILLS.find(q=>q.id===k)||{}).icon||"✦";
-function timeLabel(t){return String(Math.min(23,Math.floor(t/60))).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0")}
-function changes(action){return Object.entries(action.changes||{}).filter(([k,v])=>v>4).map(([k,v])=>(meters.find(q=>q[0]===k)||[])[1]+"+"+v).concat(Object.entries(action.xp||{}).map(([k,v])=>skillIcon(k)+"+"+v)).join(" · ")}
-function render(){
- const day=DAYS[state.day];document.body.dataset.season=day.season;
- el("calendar").textContent=day.date;el("clock").textContent=timeLabel(state.time);
- el("weather").textContent=day.weather;el("progress").textContent=(state.day+1)+"/"+DAYS.length+" adventure days";el("stars").textContent=state.stars+" / "+DAYS.length;
- el("timeline").innerHTML=DAYS.map((d,i)=>'<div class="piptile '+(i===state.day?"here":i<state.day?"past":"")+'" title="'+esc(d.date)+'">'+(i===state.day?"●":i<state.day?"✓":"·")+"</div>").join("");
- el("needs").innerHTML=meters.map(([k,icon,name])=>{let v=Math.round(state.needs[k]);return '<div class="meter"><span>'+icon+' '+name+' <b>'+v+'</b></span><div class="bar"><i style="width:'+v+'%;background:'+(v<25?"#dc775c":v<50?"#d5a448":"#65a875")+'"></i></div></div>'}).join("");
- el("plan").textContent=state.star?"⭐ Done! "+day.plan:day.plan;el("planGo").disabled=busy||state.stage!=="play";el("planGo").textContent=state.star?"Visit again":"Go there ↗";
- el("dayStory").textContent=day.story;
- if(!busy)setPlayer(MAP.places[state.place]);el("map").classList.toggle("travelling",busy);
- for(let pin of document.querySelectorAll(".pin")){pin.classList.toggle("current",pin.dataset.place===state.place);pin.classList.toggle("mission",pin.dataset.place===day.loc&&!state.star)}
- el("walk").classList.toggle("selected",state.mode==="walk");el("trike").classList.toggle("selected",state.mode==="trike");
- el("walk").disabled=el("trike").disabled=busy||state.stage!=="play";
- el("locations").innerHTML=Object.entries(PLACES).map(([id,p])=>'<button data-go="'+id+'" class="'+(id===state.place?"selected":"")+'" '+(busy||state.stage!=="play"?"disabled":"")+'>'+p.icon+' '+esc(p.short)+(id===day.loc&&!state.star?" ★":"")+"</button>").join("");
- el("location").textContent=PLACES[state.place].icon+" "+PLACES[state.place].title;
- el("locationDesc").textContent=PLACES[state.place].description;
- el("message").textContent=state.message;el("actionHeading").textContent=state.stage==="play"?"What shall Toby do?":state.stage==="evening"?"Good night!":"Baby year complete!";
- let buttons=[];
- if(state.stage==="play"){
-  for(let action of available(state)){let goal=day.goal===action.id&&day.loc===state.place&&!state.star;buttons.push('<button class="action '+(goal?"goal-action":"")+(highlight===action.id?" highlighted":"")+'" data-action="'+action.id+'" '+(busy?"disabled":"")+'><span class="action-title">'+action.icon+' '+esc(action.name)+(goal?" ★":"")+'</span><span class="effect">'+action.mins+' min '+(changes(action)?"· "+esc(changes(action)):"")+'</span></button>')}
-  if(state.place==="tram"||state.place==="station")buttons.push('<button class="action tramAction" id="ride" '+(busy?"disabled":"")+'><span class="action-title">🚋 Ride tram to '+(state.place==="tram"?"Balti jaam":"Volta")+'</span><span class="effect">18 min · a caregiver rides too</span></button>');
-  if(!PLACES[state.place].inside&&!state.seen.includes("surprise")){
-   buttons.push('<button class="action" id="surprise" '+(busy?"disabled":"")+'><span class="action-title">👀 Look for something strange</span><span class="effect">15 min · 🔎 +1</span></button>');
-  }
-  buttons.push('<button class="action end" id="bed" '+(busy?"disabled":"")+'><span class="action-title">🌙 Go home for bedtime</span><span class="effect">Finish this adventure day</span></button>');
- }else if(state.stage==="evening"){buttons.push('<button class="action goal-action" id="next"><span class="action-title">☀️ Next adventure day →</span><span class="effect">A little later in 2026</span></button>');}
- else{buttons.push('<div class="complete"><strong>🎉 Baby year finished!</strong><p>'+state.stars+' family stars · '+SKILLS.filter(k=>state.skills[k.id]>=k.need).length+' skill stickers</p><p>Toby explored every season. A whole new year of adventures awaits!</p></div><button class="action" id="restart">↻ Play the baby year again</button>')}
- el("actions").innerHTML=buttons.join("");
- el("skills").innerHTML=SKILLS.map(k=>'<div class="sticker '+(state.skills[k.id]>=k.need?"earned":"")+'"><span>'+k.icon+'</span><div>'+esc(k.label)+'<small>'+(state.skills[k.id]>=k.need?"Collected!":state.skills[k.id]+"/"+k.need)+'</small></div></div>').join("");
- el("journal").innerHTML=state.log.map(t=>'<li>'+esc(t)+'</li>').join("")||"<li>New adventures will appear here.</li>";
+function render(t){
+ ctx.setTransform(1,0,0,1,0,0);box(0,0,VW,VH,'#162b36');const p=palettes[season()];camX=Math.max(0,Math.min(W*T-VW,Math.round(px*T+8-VW/2)));camY=Math.max(0,Math.min(H*T-VH,Math.round(py*T+8-VH/2)));ctx.translate(-camX,-camY);
+ for(let y=Math.max(0,Math.floor(camY/T));y<Math.min(H,Math.ceil((camY+VH)/T)+1);y++)for(let x=Math.max(0,Math.floor(camX/T));x<Math.min(W,Math.ceil((camX+VW)/T)+1);x++)tileDraw(x,y,p,t);
+ const draw=[];for(const o of objects)if(o.x*T+o.w*T>=camX-24&&o.x*T<=camX+VW+24&&o.y*T+o.h*T>=camY-24&&o.y*T<=camY+VH+24)draw.push({y:o.y+o.h-.1,f:()=>drawObject(o,p)});
+ for(const n of npc.filter(activeNPC))draw.push({y:n.y+.8,f:()=>{const X=n.x*T,Y=n.y*T;if(n.animal)animal(X,Y);else{sprite(X,Y,n.color,n.hair,'down',t);if(n.id==='dog')animal(X+8,Y+6,false);if(n.id==='stroller'){box(X+9,Y+7,9,6,'#8e7890');box(X+8,Y+9,10,3,'#d3b6ce');box(X+9,Y+13,3,3,'#344653');box(X+15,Y+13,3,3,'#344653')}}if(n.id===required())marker(X,Y,'#fcdf7b',t)}})
+ for(const i of pickups.filter(p=>p.id==='teddy'?s.stage===1:!s.treasures.includes(p.id)))draw.push({y:i.y+.5,f:()=>itemDraw(i.x*T,i.y*T,i.kind,t)});
+ for(const b of bells)draw.push({y:b.y+.5,f:()=>{itemDraw(b.x*T,b.y*T,'bell',t,b.color);if(s.stage===11&&b===pointOfInterest())marker(b.x*T,b.y*T,'#e7de90',t)}});
+ if(s.stage===4||s.stage===5)draw.push({y:s.ball.y+.6,f:()=>itemDraw(s.ball.x*T,s.ball.y*T,'ball',t)});
+ if(s.following){catX+=(prevX-catX)*.12;catY+=(prevY-catY)*.12;draw.push({y:catY+.8,f:()=>animal(catX*T,catY*T)})}
+ draw.push({y:py+.8,f:()=>sprite(px*T,py*T,'#467d9a','#80563f',s.dir,t,t<stepEnd,true,s.ride)});
+ for(const o of draw.sort((a,b)=>a.y-b.y))o.f();
+ // A tram rolls along the central track as scenery, never blocks the player.
+ const tramY=((t/65)%((H+8)*T))-4*T;box(24*T+3,tramY,20,36,'#34404c');box(24*T+4,tramY+1,18,33,'#f4dbb6');box(24*T+4,tramY+28,18,5,'#bd5743');box(24*T+4,tramY+4,18,5,'#bd5743');for(let i=10;i<28;i+=6)box(24*T+6,tramY+i,14,4,'#76aeb4');box(24*T+8,tramY+2,10,2,'#fff2b2');
+ // Player remains legible even when a passing tram crosses the camera.
+ if(s.x===24||s.x===25)sprite(px*T,py*T,'#467d9a','#80563f',s.dir,t,t<stepEnd,true,s.ride);
+ ctx.setTransform(1,0,0,1,0,0);if(season()===0||season()===4){for(let i=0;i<20;i++){const X=(i*41+Math.floor(t/150)*(i%3+1))%VW,Y=(i*67+Math.floor(t/95))%VH;box(X,Y,1,1,'#fff9e6')}}
+ if(toastUntil>t){box(99,101,122,23,'#263f43');ctx.fillStyle='#ffde75';ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.fillText(toast,VW/2,116)}
 }
-const oddities=[
- "A snowflake lands on a mitten and looks like a tiny star.",
- "A flag flutters so hard it seems to wave hello.",
- "A puddle reflects the sky upside down, like a secret little world.",
- "A yellow ball rolls out from behind a bench. Its owner laughs.",
- "A butterfly follows the picnic blanket as if it has been invited.",
- "A gull struts past like a very important harbour captain.",
- "A leaf spins down in a perfect little spiral.",
- "A raindrop race starts on a window. Toby cheers for the smallest one.",
- "A paper star glows above the cobblestones."
-];
-function actionClick(target){
- if(busy)return;
- if(target.dataset.action){const action=available(state).find(k=>k.id===target.dataset.action);if(action){act(state,action);highlight=null;render();save()}}
- else if(target.id==="ride")go(state.place==="tram"?"station":"tram",true);
- else if(target.id==="bed"){state.place="home";finishDay(state);render();save()}
- else if(target.id==="next"){nextDay(state);render();save()}
- else if(target.id==="surprise"){state.seen.push("surprise");act(state,a("surprise","👀","Look closer",15,{joy:14},{curious:1},oddities[state.day]));render();save()}
- else if(target.id==="restart"){state=newState();render();save()}
-}
-el("locations").addEventListener("click",e=>{let b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
-el("actions").addEventListener("click",e=>{let b=e.target.closest("button");if(b)actionClick(b)});
-el("planGo").addEventListener("click",()=>{highlight=DAYS[state.day].goal;go(DAYS[state.day].loc,false,true)});
-el("walk").addEventListener("click",()=>setMode("walk"));el("trike").addEventListener("click",()=>setMode("trike"));
-el("resetGame").addEventListener("click",()=>{if(confirm("Start the baby adventure over?")){state=newState();busy=false;render();save()}});
-restore();buildMap();render();
-const tramPath=route("tram","station");function tramLoop(now){const t=(now/14000)%2,pt=position(tramPath,t<1?t:2-t);el("tinyTram").setAttribute("transform","translate("+pt[0]+" "+pt[1]+")");requestAnimationFrame(tramLoop)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(tramLoop);
-
-</script>
-</body>
-</html>
+const dirMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+function buttonDown(el,d,e){e.preventDefault();if(dialog||!$('win').hidden)return;path=[];held=held.filter(k=>k!==d);held.push(d);el.classList.add('pressed');try{el.setPointerCapture(e.pointerId)}catch{}}
+function buttonUp(el,d,e){held=held.filter(k=>k!==d);el.classList.remove('pressed')}
+document.querySelectorAll('[data-dir]').forEach(el=>{const d=el.dataset.dir;el.addEventListener('pointerdown',e=>buttonDown(el,d,e));for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,e=>buttonUp(el,d,e))});
+window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key,d=dirMap[k];if(d){e.preventDefault();if(!dialog){path=[];if(!held.includes(d))held.push(d)}}else if([' ','Enter','z','x','b'].includes(k)){e.preventDefault();if(!e.repeat){if(k==='b')ride();else action()}}});
+window.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key,d=dirMap[k];if(d)held=held.filter(i=>i!==d)});
+window.addEventListener('blur',()=>{held=[];path=[]});
+$('talk').onclick=action;$('ride').onclick=ride;$('dialog').onclick=nextDialog;$('keep').onclick=()=>{$('win').hidden=true};$('reset').onclick=()=>{if(confirm('Start a new adventure? Your saved progress will be reset.')){s=fresh();dialog=null;$('dialog').hidden=true;$('win').hidden=true;teleport(s.x,s.y);sync()}};
+canvas.addEventListener('pointerdown',e=>{if(dialog){nextDialog();return}const b=canvas.getBoundingClientRect(),tx=Math.floor((camX+(e.clientX-b.left)*VW/b.width)/T),ty=Math.floor((camY+(e.clientY-b.top)*VH/b.height)/T);const near=target();if(near&&near.x===tx&&near.y===ty){action();return}held=[];pathTo(tx,ty)});
+let prevPrompt='';
+function loop(t){now=t;const d=held[held.length-1]||path[0];if(t>=stepEnd){px=s.x;py=s.y;if(d&&!dialog){const ok=move(d,t);if(!held.length&&path.length){if(ok)path.shift();else path=[]}}}if(t<stepEnd){const f=Math.max(0,Math.min(1,(t-stepStart)/(stepEnd-stepStart)));px=fromX+(s.x-fromX)*f;py=fromY+(s.y-fromY)*f}
+ render(t);if(!dialog){const targetItem=target(),str=targetItem?'A · '+targetItem.name:(s.stage===4&&Math.abs(s.x-s.ball.x)+Math.abs(s.y-s.ball.y)<=1?'Walk into the ball to kick it':'');if(str!==prevPrompt||$('near').hidden!==!str){$('near').textContent=str;$('near').hidden=!str;prevPrompt=str}}requestAnimationFrame(loop)}
+sync();requestAnimationFrame(loop);
+</script></body></html>
