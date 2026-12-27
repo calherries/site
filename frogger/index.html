@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Frogger - Frog Crossing</title>
+<style>
+:root{color-scheme:dark;--bg:#101821;--panel:#1a2934;--ink:#eef3de;--accent:#bfe568}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13px/1.35 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;-webkit-tap-highlight-color:transparent}
+main{width:min(100%,520px);margin:0 auto;padding:10px 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
+.top{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:10px}
+h1{font:900 clamp(21px,6vw,32px)/1 ui-monospace,monospace;color:#d9ec74;margin:2px 0;text-shadow:2px 2px #4e7435;letter-spacing:-.08em}
+#hud{font-weight:bold;font-size:12px;white-space:nowrap;color:#c5d6d5}
+#hud b{color:#d9ec74}
+.board{width:100%;aspect-ratio:1/1;border:3px solid #53656a;background:#132331;box-shadow:0 3px 0 #070e14,0 0 0 1px #253c43;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;outline:none}
+#instructions{margin:0;text-align:center;color:#cad7cb;font-size:12px;line-height:1.35;min-height:32px}
+#pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(3,45px);gap:5px;touch-action:none;user-select:none;padding-top:1px}
+#pad button{width:60px;height:45px;padding:0;border:1px solid #78918f;background:#263f49;color:#ecf5e5;font:800 21px/1 ui-monospace,monospace;border-radius:4px;box-shadow:0 3px 0 #0c202a;touch-action:none;user-select:none;cursor:pointer}
+#pad button:active,#pad button.held{background:#badb8b;color:#162a23;transform:translateY(2px);box-shadow:0 1px 0 #0c202a}
+[data-move=up]{grid-column:2;grid-row:1}[data-move=left]{grid-column:1;grid-row:2}[data-move=right]{grid-column:3;grid-row:2}[data-move=down]{grid-column:2;grid-row:3}#action{grid-column:2;grid-row:2;color:#d9ec74!important;font-size:16px!important}
+@media(min-width:650px){main{width:min(100%,460px)}}
+@media (orientation:landscape) and (max-height:620px){main{display:grid;grid-template-columns:min(54svh,51vw) 1fr;width:min(100%,770px);gap:8px 18px;align-items:center;justify-items:center}.top{grid-column:1/-1}.board{grid-column:1;grid-row:2/4}#instructions{grid-column:2;grid-row:2}#pad{grid-column:2;grid-row:3}}
+@media(max-height:700px) and (orientation:portrait){main{gap:6px;padding-top:6px}.board{width:min(100%,calc(100svh - 225px))}#pad{grid-template-rows:repeat(3,43px)}#pad button{height:43px}#instructions{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>FROGGER</h1><div id="hud" aria-live="polite">HOMES <b>0/5</b> &nbsp; LIVES <b>3</b></div></div>
+<div class="board"><canvas id="game" width="260" height="260" tabindex="0" role="application" aria-label="Frog crossing game. Move with arrows or touch."></canvas></div>
+<p id="instructions">Cross the road, ride the logs, and fill all five homes.<br>Arrow keys / WASD, swipe, or tap the controls.</p>
+<div id="pad" aria-label="Directional controls">
+<button data-move="up" aria-label="Hop up">↑</button><button data-move="left" aria-label="Hop left">←</button><button id="action" aria-label="Start game">▶</button><button data-move="right" aria-label="Hop right">→</button><button data-move="down" aria-label="Hop down">↓</button>
+</div>
+<noscript><p>Enable JavaScript to play.</p></noscript>
+</main>
+<script>
+"use strict";
+
+const W=260,H=260,TILE=20,GOALS=[30,70,130,190,230];
+const LANES=[
+ {row:1,type:"log",speed:24,len:63,period:115,offset:16},
+ {row:2,type:"log",speed:-29,len:76,period:120,offset:50},
+ {row:3,type:"log",speed:26,len:56,period:94,offset:5},
+ {row:4,type:"log",speed:-22,len:84,period:130,offset:78},
+ {row:5,type:"log",speed:19,len:69,period:111,offset:31},
+ {row:7,type:"car",speed:-48,len:25,period:103,offset:33,color:"#f5b941"},
+ {row:8,type:"truck",speed:36,len:39,period:137,offset:74,color:"#e5dfac"},
+ {row:9,type:"car",speed:-65,len:24,period:113,offset:11,color:"#d74b62"},
+ {row:10,type:"car",speed:43,len:30,period:107,offset:48,color:"#6bbaff"},
+ {row:11,type:"car",speed:-31,len:25,period:98,offset:79,color:"#f78645"}
+];
+const mod=(a,b)=>((a%b)+b)%b;
+function objects(l,t){const start=mod(l.offset+l.speed*t,l.period)-l.period;let out=[];for(let x=start;x<W;x+=l.period)if(x+l.len>0)out.push(x);return out}
+const laneFor=row=>LANES.find(l=>l.row===row);
+function onLog(x,l,t){return objects(l,t).some(p=>x>=p+2&&x<=p+l.len-2)}
+function hitsCar(x,l,t){return objects(l,t).some(p=>x+5>p+1&&x-5<p+l.len-1)}
+function newGame(){return {x:130,row:12,t:0,lives:3,homes:GOALS.map(()=>false),mode:"ready",face:"up",hop:0,flash:0,result:""}}
+function spawn(s){s.x=130;s.row=12;s.face="up";s.hop=0}
+function death(s,why){s.lives--;s.flash=.36;s.result=why;if(s.lives<=0){s.mode="lost"}else spawn(s)}
+function check(s){
+ if(s.x<5||s.x>W-5){death(s,"Swept away");return false}
+ if(s.row===0){
+  let g=GOALS.findIndex(x=>Math.abs(x-s.x)<=13);
+  if(g<0||s.homes[g]){death(s,"Missed a free home");return false}
+  s.homes[g]=true;s.result="Home!";
+  if(s.homes.every(Boolean))s.mode="won";else spawn(s);return true;
+ }
+ const l=laneFor(s.row);
+ if(l?.type==="log"&&!onLog(s.x,l,s.t)){death(s,"Splash!");return false}
+ if(l&&l.type!=="log"&&hitsCar(s.x,l,s.t)){death(s,"Crash!");return false}
+ return true;
+}
+function move(s,dx,dy){
+ if(s.mode==="ready")s.mode="playing";
+ if(s.mode!=="playing")return false;
+ let x=s.x+dx*TILE,row=s.row+dy;
+ if(x<7||x>W-7||row<0||row>12)return false;
+ s.x=x;s.row=row;s.face=dx<0?"left":dx>0?"right":dy>0?"down":"up";s.hop=.13;s.result="";
+ check(s);return true;
+}
+function tick(s,dt){
+ if(s.mode!=="playing")return;
+ dt=Math.min(.06,Math.max(0,dt));
+ const l=laneFor(s.row);if(l?.type==="log")s.x+=l.speed*dt;
+ s.t+=dt;s.hop=Math.max(0,s.hop-dt);s.flash=Math.max(0,s.flash-dt);check(s);
+}
+
+
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d",{alpha:false});
+ctx.imageSmoothingEnabled=false;
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))};
+function rand(n){let a=Math.sin(n*78.233+4.12)*43758.5453;return a-Math.floor(a)}
+function grass(row,tone=0){
+ const y=row*TILE;rect(0,y,W,TILE,tone?"#295631":"#326838");rect(0,y+1,W,2,"#5a943d");rect(0,y+18,W,2,"#183e2b");
+ for(let n=0;n<40;n++){let x=Math.floor(rand(n+row*101)*W),j=y+4+Math.floor(rand(n*3+row*53)*13);rect(x,j,2,2,n%5===0?"#9cbe47":"#468241");if(n%8===0)rect(x+2,j+2,1,1,"#b5cb61")}
+}
+function water(row,time){
+ const y=row*TILE;rect(0,y,W,TILE,row%2?"#185b88":"#15537f");rect(0,y+18,W,2,"#12476d");
+ for(let n=0;n<15;n++){let x=mod(n*23+row*47+time*(row%2?7:-7),W+13)-13,j=y+3+(n*7)%13;rect(x,j,5+(n%3)*3,1,n%3===0?"#40a1bc":"#26769c");if(n%4===0)rect(x+3,j+2,5,1,"#20688f")}
+}
+function road(row){
+ const y=row*TILE;rect(0,y,W,TILE,row%2?"#292b35":"#242731");
+ for(let x=0;x<W;x+=16){rect(x,y+19,7,1,row===11?"#bbb8a0":"#727580")}
+ if(row===7)rect(0,y,W,1,"#c79f50");
+ for(let n=0;n<17;n++){let x=Math.floor(rand(row*133+n)*W),j=y+2+Math.floor(rand(row*77+n*3)*15);rect(x,j,1,1,"#353946")}
+}
+function log(x,y,len){
+ y+=3;rect(x+1,y+2,len-1,15,"#123c4e");rect(x,y+2,len,12,"#684023");rect(x+2,y,len-4,14,"#94552c");rect(x+3,y+1,len-6,2,"#c28b48");rect(x+4,y+11,len-8,2,"#55351e");
+ for(let k=0;k<Math.floor(len/15);k++){let a=x+6+k*15;rect(a,y+4,10,1,"#6b472b");rect(a+4,y+7,8,1,"#c48642");rect(a+1,y+9,13,1,"#7c4927")}
+ for(let end of [x+1,x+len-7]){rect(end,y+2,6,10,"#d4ac64");rect(end+1,y+3,4,8,"#9a6636");rect(end+2,y+5,2,4,"#d0a45d")}
+}
+function vehicle(x,y,l){
+ x=Math.floor(x);y+=3;ctx.save();ctx.translate(x,y);if(l.speed<0){ctx.translate(l.len,0);ctx.scale(-1,1)}
+ const k=l.len;rect(1,2,k-1,14,"#15171d");rect(3,0,6,3,"#101217");rect(k-9,0,6,3,"#101217");rect(3,12,6,3,"#101217");rect(k-9,12,6,3,"#101217");
+ if(l.type==="truck"){
+   rect(0,2,k-13,11,"#777a70");rect(1,1,k-14,10,l.color);rect(2,2,k-16,2,"#fff8cd");for(let i=5;i<k-15;i+=5)rect(i,4,1,6,"#b1aa84");
+   rect(k-13,3,12,9,"#d16d3e");rect(k-9,4,5,6,"#70b3c2");rect(k-2,4,2,2,"#fff3ad");rect(k-2,9,2,2,"#fff3ad");
+ }else{
+   rect(1,3,k-2,9,l.color);rect(3,2,k-7,1,"#fff5bf");rect(5,2,k-10,11,l.color);
+   rect(7,3,k-14,8,"#254353");rect(8,4,Math.max(1,k-18),2,"#a4d8d8");rect(8,8,Math.max(1,k-18),2,"#689ba9");rect(k-7,4,3,6,l.color);
+   rect(k-2,4,2,2,"#fff5ac");rect(k-2,9,2,2,"#fff5ac");rect(1,4,2,2,"#a72f42");rect(1,9,2,2,"#a72f42");
+ }
+ ctx.restore();
+}
+const frogSprite=[
+"   GG GG   ",
+"  GWWGWWG  ",
+"  GKWGKWG  ",
+" GGgggggGG ",
+" GggYgYggG ",
+"gGggYYYggGg",
+"ggGggYggGgg",
+"   GgggG   ",
+"  GG   GG  ",
+" GG     GG "
+];
+const frogPalette={G:"#245928",g:"#7ccb42",Y:"#c9ed6c",W:"#faf8da",K:"#162530"};
+function frog(x,y,face="up",shadow=true){
+ x=Math.round(x);y=Math.round(y);if(shadow)rect(x-6,y+5,12,2,"#1b372d");ctx.save();ctx.translate(x,y);ctx.rotate(({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2})[face]||0);
+ for(let j=0;j<frogSprite.length;j++)for(let i=0;i<frogSprite[j].length;i++){let c=frogPalette[frogSprite[j][i]];if(c)rect(i-5,j-5,1,1,c)}ctx.restore();
+}
+function pad(x,saved){
+ let y=10;rect(x-15,0,30,18,"#133d57");rect(x-10,y-7,20,14,"#184e37");rect(x-12,y-4,24,8,"#358842");rect(x-8,y-7,16,14,"#5da840");rect(x-10,y-4,20,8,"#73bb4a");
+ rect(x+3,y,9,2,"#174d68");rect(x+6,y-2,6,2,"#174d68");rect(x-7,y-4,9,1,"#b5db63");rect(x-7,y-2,1,6,"#447a3c");
+ if(saved)frog(x,y,"up",false);
+}
+function drawBackground(s){
+ for(let r=1;r<=5;r++)water(r,s.t);
+ for(let r=7;r<=11;r++)road(r);
+ grass(6,1);grass(12,0);
+ rect(0,0,W,20,"#244d35");rect(0,0,W,2,"#6c9352");for(let i=0;i<GOALS.length;i++)pad(GOALS[i],s.homes[i]);
+ for(let x=0;x<W;x+=13){rect(x,19,6,1,"#7f9d4c");if(x%3===0)rect(x+4,17,1,2,"#aab76a")}
+}
+function draw(s){
+ drawBackground(s);
+ for(let l of LANES)for(let x of objects(l,s.t)){if(l.type==="log")log(x,l.row*TILE,l.len);else vehicle(x,l.row*TILE,l)}
+ if(s.mode!=="won"&&s.mode!=="lost"){
+  const bounce=s.hop>0?Math.round(Math.sin(Math.PI*s.hop/.13)*2):0;
+  if(s.flash<=0||Math.floor(s.flash*18)%2===0)frog(s.x,s.row*TILE+10-bounce,s.face)
+ }
+ if(s.flash>0){rect(0,0,W,2,"#fa7f73");rect(0,H-2,W,2,"#fa7f73");rect(0,0,2,H,"#fa7f73");rect(W-2,0,2,H,"#fa7f73")}
+ if(s.mode==="won"||s.mode==="lost"||s.mode==="paused"){
+  ctx.fillStyle="rgba(13,21,30,.73)";ctx.fillRect(0,0,W,H);
+  rect(27,100,206,64,"#101a23");rect(28,101,204,62,"#496d72");rect(30,103,200,58,"#172a32");
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle=s.mode==="won"?"#d2f47c":s.mode==="lost"?"#f6a17f":"#d4e5e3";ctx.font="bold 17px monospace";ctx.fillText(s.mode==="won"?"ALL FIVE HOME!":s.mode==="lost"?"GAME OVER":"PAUSED",W/2,119);
+  ctx.fillStyle="#bfd0d0";ctx.font="10px monospace";ctx.fillText(s.mode==="paused"?"Tap centre / Space":"Tap replay / R",W/2,142);
+ }
+}
+
+let game=newGame(),last=performance.now(),lastHop=-Infinity,lastHUD="",lastInstruction="",held=new Map(),swipes=new Map();
+const hud=document.getElementById("hud"),instructions=document.getElementById("instructions"),action=document.getElementById("action");
+const keys={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+function ui(){
+ const homes=game.homes.filter(Boolean).length;
+ const h="HOMES <b>"+homes+"/5</b> &nbsp; LIVES <b>"+game.lives+"</b>";
+ if(h!==lastHUD){hud.innerHTML=h;lastHUD=h;canvas.setAttribute("aria-label","Frog crossing: "+homes+" of 5 homes, "+game.lives+" lives.")}
+ let msg,icon="▶",label="Start game";
+ if(game.mode==="ready")msg="Cross the road, ride the logs, and fill all five homes.<br>Arrow keys / WASD, swipe, or tap the controls.";
+ else if(game.mode==="playing"){icon="Ⅱ";label="Pause game";msg=(game.result?game.result+" &nbsp; ":"")+"Reach an empty lily pad. Hop with arrows or swipe.";}
+ else if(game.mode==="paused"){msg="Paused. Tap the centre button or press Space to resume.";label="Resume game";}
+ else{icon="↻";label="Play again";msg=game.mode==="won"?"You won! All five frogs made it home.":"Out of lives. Ready for another crossing?";}
+ if(msg!==lastInstruction){instructions.innerHTML=msg;lastInstruction=msg}
+ if(action.textContent!==icon){action.textContent=icon;action.setAttribute("aria-label",label)}
+}
+function clearHeld(){held.clear();for(let button of document.querySelectorAll(".held"))button.classList.remove("held")}
+function reset(start=false){game=newGame();if(start)game.mode="playing";lastHop=-Infinity;clearHeld();draw(game);ui()}
+function toggle(){
+ if(game.mode==="ready"){game.mode="playing"}
+ else if(game.mode==="playing"){game.mode="paused";clearHeld()}
+ else if(game.mode==="paused"){game.mode="playing"}
+ else{reset(false);return}
+ draw(game);ui();
+}
+function attempt(dx,dy,now=performance.now(),force=false){
+ if(!force&&now-lastHop<85)return;
+ if(game.mode==="paused"||game.mode==="won"||game.mode==="lost")return;
+ if(move(game,dx,dy)){lastHop=now;draw(game);ui()}
+}
+document.addEventListener("keydown",event=>{
+ if(event.ctrlKey||event.metaKey||event.altKey)return;
+ const key=event.key.length===1?event.key.toLowerCase():event.key;
+ if(keys[key]){event.preventDefault();attempt(...keys[key])}
+ else if(key===" "||key==="Enter"||key==="p"){event.preventDefault();if(!event.repeat)toggle()}
+ else if(key==="r"){event.preventDefault();if(!event.repeat)reset(false)}
+});
+for(let button of document.querySelectorAll("[data-move]")){
+ button.addEventListener("pointerdown",e=>{e.preventDefault();const now=performance.now();button.setPointerCapture(e.pointerId);button.classList.add("held");held.set(e.pointerId,{dir:dirs[button.dataset.move],next:now+280,button});attempt(...dirs[button.dataset.move],now,true)});
+ const release=e=>{const h=held.get(e.pointerId);held.delete(e.pointerId);if(h&&![...held.values()].some(x=>x.button===h.button))h.button.classList.remove("held")};
+ button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
+ button.addEventListener("click",e=>{if(e.detail===0)attempt(...dirs[button.dataset.move],performance.now(),true)});
+}
+action.addEventListener("click",toggle);
+canvas.addEventListener("pointerdown",e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);swipes.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+canvas.addEventListener("pointerup",e=>{
+ const a=swipes.get(e.pointerId);swipes.delete(e.pointerId);if(!a)return;let dx=e.clientX-a.x,dy=e.clientY-a.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))>=20){if(Math.abs(dx)>Math.abs(dy))attempt(Math.sign(dx),0,performance.now(),true);else attempt(0,Math.sign(dy),performance.now(),true)}
+ else if(game.mode!=="playing")toggle();
+});
+canvas.addEventListener("pointercancel",e=>swipes.delete(e.pointerId));
+const autoPause=()=>{clearHeld();if(game.mode==="playing"){game.mode="paused";ui();draw(game)}};
+window.addEventListener("blur",autoPause);document.addEventListener("visibilitychange",()=>{if(document.hidden)autoPause()});
+function loop(now){
+ const dt=Math.min(.06,(now-last)/1000);last=now;
+ if(game.mode==="playing"){
+  tick(game,dt);
+  for(let h of held.values())if(now>=h.next){attempt(...h.dir,now,true);h.next=now+145}
+  draw(game);ui();
+ }
+ requestAnimationFrame(loop);
+}
+draw(game);ui();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
