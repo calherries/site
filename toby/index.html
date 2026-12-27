@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5ecd7">
+<title>Toby's Tallinn — Baby Year 2026</title>
+<style>
+:root{color-scheme:light;--ink:#243e3f;--muted:#75807b;--paper:#fbf6e8;--card:#fffdf5;--border:#e1d6be;--accent:#237e76;--land:#d3d8d1;--sea:#8ab7ce;--park:#b4cfb5;--tree:#78a29c;--treeLight:#b2d0c7;--road:#f8f6e9;--road2:#e8e3d8}
+*{box-sizing:border-box}body{margin:0;background:#f1e7d2;color:var(--ink);font:15px/1.45 ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,sans-serif}
+body[data-season=spring]{--land:#d7e3be;--sea:#8dc7d6;--park:#a8cd88;--tree:#6aab71;--treeLight:#b0d48b;--road:#fff7e2;--road2:#eee9ce}
+body[data-season=summer]{--land:#d9e8bc;--sea:#72b9d1;--park:#91c88b;--tree:#428f63;--treeLight:#80b879;--road:#f9efd6;--road2:#e9dfc6}
+body[data-season=autumn]{--land:#e6cfaa;--sea:#86b0c3;--park:#d7b17e;--tree:#b97844;--treeLight:#dfad65;--road:#fff3dc;--road2:#e6d9c4}
+body[data-season=winter]{--land:#d8e7e8;--sea:#8dacc4;--park:#c5d7cf;--tree:#67908a;--treeLight:#a8bfbb;--road:#f8f7ed;--road2:#e3e7e4}
+main{width:min(1220px,100%);margin:0 auto;padding:18px 16px max(24px,env(safe-area-inset-bottom))}
+.banner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.04;margin:2px 0 3px;letter-spacing:-.05em;color:#223f40}h1 span{color:#267d6d}h2,h3,p{margin:0}h2{font-size:18px;line-height:1.15}h3{font-size:16px}
+.kicker{font:700 10px/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;color:#756e5e}
+.datebox{white-space:nowrap;display:flex;flex-direction:column;text-align:right;font-size:12px;color:#625f53}.datebox strong{font-size:16px;color:var(--ink)}
+.shell{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.9fr);gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 3px 0 #d9cbb739;padding:12px}
+.mapcard{padding:9px}
+.status{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 10px}
+.meter{min-width:0;font:700 10px/1.2 system-ui,sans-serif;color:#59706c}.meter span{display:flex;align-items:center;justify-content:space-between;gap:3px;white-space:nowrap}.meter b{font-size:10px;font-weight:700;color:#385352}.bar{height:8px;overflow:hidden;background:#e2e8de;border-radius:4px;margin-top:4px}.bar i{display:block;height:100%;border-radius:4px;transition:width .25s}
+.plan{display:flex;gap:10px;justify-content:space-between;align-items:center;background:#e8f3e8;border:1px solid #c5dfca;border-radius:10px;padding:8px 10px;margin-bottom:8px;color:#345a4b;font-size:12px;font-weight:600}.plan b{display:block;font:800 10px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;border:1px solid #d6c9ac;background:#fffcf2;border-radius:10px;padding:9px 10px;font-weight:700;text-align:center;min-height:42px}
+button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #278477;outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+.small{white-space:nowrap;font-size:12px;background:#d1ebd8;border-color:#aad0b5}
+.mapwrap{position:relative;overflow:hidden;border:2px solid #6c8c89;border-radius:13px;background:var(--land)}
+#map{display:block;width:100%;height:auto;max-height:620px;overflow:hidden}
+.roadMajor{stroke:var(--road);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.roadMinor{stroke:var(--road2);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rail{stroke:#778a86;stroke-width:1.6;stroke-dasharray:3 2;fill:none}
+.parkshape{fill:var(--park);stroke:var(--tree);stroke-width:1.5;stroke-linejoin:round}
+.roadLabel{font:700 11px ui-monospace,monospace;fill:#738477;paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.pin{cursor:pointer;outline:none}.pinDisc{fill:#fff8e9;stroke:#71867c;stroke-width:2.4;filter:drop-shadow(0 2px 0 #677e7152)}.pin.current .pinDisc{fill:#a5e3ad;stroke:#27796f;stroke-width:4}.pin.mission .pinDisc{stroke:#d69c31;stroke-width:4;stroke-dasharray:8 3}.pin:focus-visible .pinDisc,.pin:hover .pinDisc{stroke:#1c746a;stroke-width:4}
+.pinIcon{font-size:23px;text-anchor:middle;dominant-baseline:auto;pointer-events:none}
+.pinLabel{font:800 12px system-ui,sans-serif;fill:#233a36;paint-order:stroke;stroke:#fff8e8;stroke-width:4;stroke-linejoin:round;pointer-events:none}
+.npc{cursor:pointer}.npcIcon{font-size:19px;text-anchor:middle;animation:bob 2.4s ease-in-out infinite}.npc:hover circle{stroke:#e89545;stroke-width:3}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#routeTrace{fill:none;stroke:#f2a341;stroke-width:6;stroke-dasharray:8 8;stroke-linecap:round;pointer-events:none}
+#player{pointer-events:none;filter:drop-shadow(0px 2px 1px #334c4880)}
+.seaWord{font:800 12px ui-monospace,monospace;letter-spacing:.18em;fill:#467589;opacity:.7}.seaWave{stroke:#b8d7dd;stroke-width:2;fill:none;opacity:.7}
+.mapcaption{font-size:10px;color:#73817b;margin:5px 3px 8px;line-height:1.35}
+.travel{display:flex;align-items:center;gap:7px;margin:6px 0 7px}.travel span{font-size:11px;color:#607269;font-weight:700}.mode{min-height:36px;font-size:12px;padding:6px 10px}.selected{background:#dcefe1!important;border-color:#87b399!important;color:#285d50!important}
+#locations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#locations button{font-size:11px;padding:8px 5px;min-height:44px;white-space:normal;line-height:1.2;font-weight:700}
+.right{display:grid;gap:10px}
+.place{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.place small{color:#87948b;font:700 10px ui-monospace,monospace}#locationDesc{font-size:12px;color:#63796f;margin-top:4px}
+#actionHeading{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6b8277;margin:12px 0 8px;font-weight:900}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.action{text-align:left;min-height:63px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 10px;font-size:13px;line-height:1.25}
+.action-title{font-weight:800}.effect{font-size:10px;font-weight:500;color:#687c72}.goal-action{background:#fcf1c6;border-color:#dfba58}.highlighted{outline:2px solid #edc45f}.tramAction{background:#e2eef2;border-color:#bad1dc}.end{background:#f3ecdf;border-color:#ded6c9;grid-column:1/-1;min-height:45px}
+.message{background:#f6eee0;border:1px solid #e8dcc5;border-radius:9px;padding:9px 10px;font-size:12px;min-height:47px;margin-top:9px}
+.story{font-size:12px;color:#68766d;margin-top:8px}.calendarRow{display:flex;gap:5px;align-items:center;margin-top:7px}
+#timeline{display:flex;gap:4px;flex:1}.piptile{width:24px;height:24px;text-align:center;line-height:24px;border-radius:7px;color:#a8b1aa;background:#eeeede;font-weight:bold}.piptile.here{background:#a2d4b0;color:#255b43}.piptile.past{background:#e2d7ad;color:#8b7b47}
+.stars{font-size:12px;font-weight:bold;color:#9b742d;white-space:nowrap}.stickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
+.sticker{display:flex;gap:6px;align-items:center;padding:7px 8px;border-radius:9px;background:#f3eee1;color:#83948c;font-size:12px;line-height:1.3;border:1px solid #e6decb}.sticker span{font-size:19px;filter:grayscale(.8);opacity:.6}
+.sticker.earned{background:#e2f0db;color:#41684f;border-color:#b6d6ad;font-weight:bold}.sticker.earned span{filter:none;opacity:1}.sticker small{display:block;font-size:10px;font-weight:500}
+.complete{grid-column:1/-1;padding:12px;background:#edf5dc;border:1px solid #c4d5ae;border-radius:10px}
+footer{font-size:11px;margin:15px 4px 0;color:#7a8279}footer a{color:#537b72}details summary{cursor:pointer;font-weight:bold}.reset{margin-top:7px;min-height:30px;font-size:11px;padding:4px 8px}
+#journal{padding-left:16px;font-size:12px;color:#6f7a72;margin:5px 0}
+@media(max-width:850px){.shell{grid-template-columns:1fr;gap:10px}main{max-width:620px;padding:12px 9px max(20px,env(safe-area-inset-bottom))}#locations{grid-template-columns:repeat(5,minmax(0,1fr))}.right{gap:9px}.mapcard{padding:7px}.mapwrap{border-radius:11px}#map{max-height:460px}}
+@media(max-width:430px){.status{gap:4px}.meter{font-size:9px}.meter b{font-size:9px}.plan{padding:7px;font-size:11px}#locations button{font-size:10px;padding:5px 2px;min-height:42px}.datebox{font-size:11px}.datebox strong{font-size:14px}.action{font-size:12px;padding:8px;min-height:59px}}
+@media(prefers-reduced-motion:reduce){.npcIcon{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body data-season="winter">
+<main>
+<header class="banner"><div><div class="kicker">TALLINN · 2026 · BABY ADVENTURE</div><h1>Toby's <span>Little Tallinn</span></h1><p style="font-size:12px;color:#687e72">A whole year of tiny adventures.</p></div><div class="datebox"><strong id="calendar">10 Jan 2026</strong><span id="clock">08:00</span><span id="weather">Snow</span></div></header>
+<div class="status" id="needs"></div>
+<div class="shell">
+<section class="card mapcard" aria-label="Neighbourhood map">
+<div class="plan"><div><b>Today's family plan</b><span id="plan"></span></div><button id="planGo" class="small">Go there ↗</button></div>
+<div class="mapwrap"><svg id="map" viewBox="0 0 640 620" xmlns="http://www.w3.org/2000/svg" aria-label="Simplified map of Kalamaja and Old Town">
+<defs><clipPath id="seaClip"><polygon id="seaClipShape"/></clipPath><pattern id="landDots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="7" cy="12" r="1.5" fill="#758e81" opacity=".14"/><circle cx="25" cy="25" r="1" fill="#758e81" opacity=".1"/></pattern></defs>
+<rect width="640" height="620" fill="var(--land)"/><rect width="640" height="620" fill="url(#landDots)"/><polygon id="sea" fill="var(--sea)" stroke="#6b9db2" stroke-width="2"/>
+<g clip-path="url(#seaClip)">
+<path class="seaWave" d="M8 32q12 5 24 0m18 16q12 5 24 0m128 -15q12 5 24 0m124 2q12 5 24 0m98 22q12 5 24 0m30 30q12 5 24 0m15 50q12 5 24 0m-106 54q12 5 24 0m100 28q12 5 24 0"/>
+<text class="seaWord" x="431" y="34" text-anchor="middle">TALLINN BAY</text>
+<text font-size="24" x="553" y="84">⛵</text><text font-size="17" x="392" y="66">⛵</text><text font-size="17" x="601" y="157">⚓</text>
+</g>
+<g id="parks"></g><g id="minorRoads"></g><g id="majorRoads"></g><g id="rails"></g><g id="roadLabels"></g>
+<text x="390" y="295" class="roadLabel" style="font-size:18px;letter-spacing:.12em;opacity:.72">KALAMAJA</text><text x="495" y="560" class="roadLabel" style="font-size:16px;letter-spacing:.08em">VANALINN</text>
+<path id="routeTrace" d=""/><g id="tinyTram" pointer-events="none" transform="translate(157 371)"><rect x="-12" y="-6" width="24" height="12" rx="3" fill="#d55c4d" stroke="#fff4e1" stroke-width="2"/><path d="M-8 -3H-4M-2 -3H2M4 -3H8" stroke="#c6e4e6" stroke-width="3"/></g>
+<g id="landmarks"></g><g id="npcs"></g>
+<g id="player" transform="translate(189 222)">
+<g transform="translate(25 -19)"><g id="carer"><circle cx="14" cy="-17" r="6" fill="#edb48b" stroke="#694c43" stroke-width="2"/><rect x="7" y="-11" width="14" height="16" rx="4" fill="#2b756f" stroke="#fff8e9" stroke-width="1"/><path d="M9 5v8M19 5v8" stroke="#364b56" stroke-width="4" stroke-linecap="round"/></g>
+<g id="wheels" visibility="hidden"><path d="M-11 13L4 13L-3 3Z" stroke="#e8664f" stroke-width="4" fill="none"/><circle cx="-11" cy="14" r="5" fill="#263e42" stroke="#fff7df" stroke-width="1.5"/><circle cx="5" cy="14" r="5" fill="#263e42" stroke="#fff7df" stroke-width="1.5"/></g>
+<g id="baby"><circle cx="-3" cy="-8" r="8" fill="#f3c798" stroke="#815943" stroke-width="1.5"/><path d="M-9 -12Q-5 -19 3 -13" stroke="#bd8652" stroke-width="3" fill="none"/><rect x="-10" y="0" width="14" height="11" rx="5" fill="#e1a245" stroke="#fff9e3" stroke-width="1.5"/><circle cx="-6" cy="-8" r="1.2" fill="#4a3e34"/><circle cx="0" cy="-8" r="1.2" fill="#4a3e34"/></g>
+<g id="rideTram" visibility="hidden"><rect x="-15" y="-9" width="34" height="20" rx="3" fill="#c94c48" stroke="#fff8e5" stroke-width="2"/><rect x="-11" y="-5" width="7" height="8" fill="#b9e5e7"/><rect x="-1" y="-5" width="7" height="8" fill="#b9e5e7"/><rect x="9" y="-5" width="7" height="8" fill="#b9e5e7"/></g>
+</g></g>
+</svg></div>
+<p class="mapcaption">Real public streets and landmarks; fictional home, nursery and friend locations. A caregiver accompanies every outing. Map is a game, not navigation.</p>
+<div class="travel"><span>Travel with a parent:</span><button class="mode selected" id="walk">👣 Walk</button><button class="mode" id="trike">🚲 Tricycle</button></div>
+<div id="locations"></div>
+</section>
+<div class="right">
+<section class="card"><div class="place"><h2 id="location"></h2><small id="progress"></small></div><p id="locationDesc"></p><p class="story" id="dayStory"></p><div class="calendarRow"><div id="timeline"></div><span class="stars">⭐ <span id="stars"></span></span></div><p id="actionHeading"></p><div id="actions"></div><div class="message" id="message" aria-live="polite"></div></section>
+<section class="card"><h3>🎒 Skill sticker book</h3><div class="stickers" id="skills"></div></section>
+<section class="card"><details><summary>📔 Little adventure journal</summary><ul id="journal"></ul></details></section>
+</div>
+</div>
+<footer><details><summary>About the game & map</summary><p>A fictional baby-year adventure set in 2026. Weather, activities and characters are imagined; the calendar advances between representative days. No precise home, school, or other private addresses are used. Map streets and public landmarks are derived from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a>. Neighbourhood inspiration: <a href="https://endover.ee/volta/en/volta-residentsid/asukoht/">Volta Quarter</a>, <a href="https://www.visittallinn.ee/eng/visitor/see-do/things-to-do/urban-nature/176788/kalamaja-park">Kalamaja Park</a>, <a href="https://www.visittallinn.ee/eng/visitor/ideas-tips/tips-and-guides/weather-in-tallinn">Tallinn seasons</a> and <a href="https://www.visittallinn.ee/eng/visitor/ideas-tips/tips-and-guides/self-guided-journey-through-kopli">Kopli tram route</a>. Game progress stays on this device.</p><button class="reset" id="resetGame">Start over</button></details></footer>
+</main>
+<script>
+"use strict";
+
+const DAYS=[
+ {date:"10 Jan 2026",season:"winter",weather:"Snow • -4°C",goal:"snow",loc:"park",plan:"Build a tiny snow friend in Kalamaja Park.",story:"Snowflakes the size of tiny stars drift past the old factory roofs."},
+ {date:"24 Feb 2026",season:"winter",weather:"Bright frost • -2°C",goal:"flags",loc:"oldtown",plan:"Visit Old Town and spot blue, black and white flags. Try the tram!",story:"It's Independence Day. Little flags appear along the streets."},
+ {date:"18 Apr 2026",season:"spring",weather:"Puddles • +8°C",goal:"puddle",loc:"park",plan:"Find the biggest puddle without getting cold.",story:"The snow has disappeared. One puddle is mysteriously shaped like a duck."},
+ {date:"23 May 2026",season:"spring",weather:"Breezy • +15°C",goal:"nursery",loc:"nursery",plan:"Say tere and play at the little kindergarten.",story:"A basket of colourful blocks is waiting at the fictional nursery."},
+ {date:"23 Jun 2026",season:"summer",weather:"Long bright day • +21°C",goal:"picnic",loc:"park",plan:"Have a Midsummer picnic together.",story:"It feels as though the sun has forgotten to go to bed."},
+ {date:"19 Jul 2026",season:"summer",weather:"Sea breeze • +22°C",goal:"boats",loc:"harbour",plan:"Count the little boats at Noblessner.",story:"A seagull seems convinced that it is the harbour captain."},
+ {date:"12 Sep 2026",season:"autumn",weather:"Golden leaves • +15°C",goal:"leaf",loc:"park",plan:"Collect three different coloured leaves.",story:"A tiny wind spins leaves across the courtyard like a parade."},
+ {date:"31 Oct 2026",season:"autumn",weather:"Rain • +7°C",goal:"playdate",loc:"friend",plan:"Visit a fictional friend for a rainy-day playdate.",story:"Raindrops tap at the windows. The toy dinosaurs are having a meeting."},
+ {date:"24 Dec 2026",season:"winter",weather:"Twilight • -3°C",goal:"lights",loc:"oldtown",plan:"See the festive lights together in Old Town.",story:"Tallinn is glowing, and tiny paper stars hang above the cobblestones."}
+];
+const SKILLS=[
+ {id:"steps",label:"First steps",icon:"👣",need:3},{id:"words",label:"Little words",icon:"💬",need:3},{id:"hands",label:"Block builder",icon:"🧱",need:3},{id:"balance",label:"Trike rider",icon:"🚲",need:3},{id:"friends",label:"Friendly wave",icon:"👋",need:3},{id:"nature",label:"Nature finder",icon:"🍃",need:3},{id:"curious",label:"Tiny explorer",icon:"🔎",need:3}
+];
+const PLACES={
+ home:{title:"Volta home",short:"Home",icon:"🏠",inside:true,description:"A fictional, cosy home somewhere in Volta. A caregiver is always nearby."},
+ courtyard:{title:"Volta courtyard",short:"Courtyard",icon:"🛝",inside:false,description:"Brick buildings, little play areas and a quiet place to ride with a parent."},
+ nursery:{title:"Little Acorn nursery",short:"Nursery",icon:"🧸",inside:true,description:"A fictional kindergarten with teachers, toys and friends."},
+ park:{title:"Kalamaja Park",short:"Park",icon:"🌳",inside:false,description:"Tall trees, paths, a playground and plenty of tiny discoveries."},
+ arsenal:{title:"Arsenal Centre",short:"Arsenal",icon:"🛍️",inside:true,description:"A warm place to pick up groceries and take a snack break."},
+ harbour:{title:"Noblessner harbour",short:"Harbour",icon:"⛵",inside:false,description:"The Baltic Sea, boats and the former shipyard buildings."},
+ tram:{title:"Volta tram stop",short:"Volta tram",icon:"🚋",inside:false,description:"Watch the trams on Kopli; ride with a parent towards Balti jaam."},
+ station:{title:"Balti jaam",short:"Balti jaam",icon:"🚉",inside:false,description:"Trams, the train station and a short walk to the medieval city."},
+ oldtown:{title:"Old Town",short:"Old Town",icon:"🏰",inside:false,description:"Cobblestones, towers and the Town Hall Square."},
+ friend:{title:"A friend's playroom",short:"Friend",icon:"🎈",inside:true,description:"An imaginary friend and a cosy playroom, not a real address."}
+};
+function a(id,icon,name,mins,changes={},xp={},message=""){return {id,icon,name,mins,changes,xp,message}}
+const ACTIONS={
+ home:[a("eat","🥣","Have breakfast or a snack",30,{food:42,joy:6},{},"A tummy full of good food."),a("nap","💤","Take a nap",85,{energy:53,warmth:12,joy:5,health:8},{},"A parent tucks Toby in."),a("coat","🧥","Put on a warm coat",10,{warmth:38},{},"Snug as a little bear."),a("story","📖","Read a picture book",35,{joy:14,energy:-3},{words:2,curious:1},"Toby points at a picture and tries a new sound."),a("blocks","🧱","Stack blocks",35,{joy:14,energy:-4},{hands:2},"A three-block tower! It wobbles, then tumbles."),a("steps","👣","Practise first steps",30,{joy:12,energy:-7},{steps:2},"One little step, then another, with a parent close by.")],
+ courtyard:[a("pedal","🚲","Practise on the tricycle",35,{joy:18,energy:-8},{balance:2,steps:1},"A parent helps Toby steer around the little courtyard."),a("sandbox","🪣","Play in the sand",35,{joy:15,energy:-5},{hands:2,curious:1},"A wobbly sand tower appears."),a("stroller","👶","Wave to a stroller baby",20,{joy:13},{friends:2,words:1},"The other baby waves back!"),a("cat","🐈","Watch the neighbourhood cat",25,{joy:12},{nature:1,curious:2},"A cat sits on a wall and blinks slowly. Toby watches from a safe distance.")],
+ nursery:[a("nursery","🧸","Say tere and play",55,{joy:18,energy:-7},{friends:2,words:2},"A friendly teacher helps Toby join the circle."),a("blocks","🧱","Build a block town",40,{joy:14,energy:-5},{hands:2},"The little toy town has a tall tower."),a("nurserysnack","🍎","Snack with the other kids",30,{food:32,joy:10},{friends:1},"A caregiver shares a snack."),a("nurseryrest","💤","Quiet time",60,{energy:40,joy:8},{},"Everyone gets a cosy break.")],
+ park:[a("snow","⛄","Build a snow friend",45,{joy:22,energy:-9,warmth:-8},{hands:2,nature:1},"The snow friend has a pinecone nose."),a("puddle","💧","Splash gently in puddles",35,{joy:20,energy:-7,warmth:-5},{steps:1,curious:2},"Splash! The duck-shaped puddle wiggles."),a("picnic","🧺","Have a family picnic",50,{food:32,joy:17,energy:5},{friends:1,nature:1},"A picnic blanket, snacks and the long Estonian daylight."),a("leaf","🍁","Collect colourful leaves",40,{joy:18,energy:-7},{nature:2,hands:1},"Red, gold and brown leaves go into a little basket."),a("ball","⚽","Kick a soft ball with the kids",35,{joy:17,energy:-10},{steps:2,friends:1},"The children pass a soft ball to Toby, with a parent helping."),a("dog","🐕","Say hi to a dog walker",20,{joy:12},{friends:2,nature:1},"Toby waves. The caregiver asks the owner whether the dog is friendly."),a("swing","🛝","Play at the playground",30,{joy:15,energy:-6},{balance:1,steps:1},"A parent gives a gentle push.")],
+ arsenal:[a("market","🍎","Choose fruit with a parent",35,{food:26,joy:12},{words:1,curious:1},"Apples, pears and little oranges."),a("cafe","🥣","Warm snack break",40,{food:35,warmth:32,energy:6,joy:10},{},"A break indoors warms little hands."),a("stroller","👶","Wave to another baby",20,{joy:11},{friends:2,words:1},"Two tiny explorers wave at each other.")],
+ harbour:[a("boats","⛵","Count the boats",35,{joy:18,energy:-4},{curious:2,words:2},"One boat, two boats, three boats! A seagull watches."),a("gull","🐦","Watch the funny seagull",20,{joy:14},{nature:2,curious:1},"A seagull struts as though it owns the whole harbour."),a("cafe","🥣","Warm up with a snack",40,{food:36,warmth:32,energy:7,joy:8},{},"Warm hands and a happy tummy."),a("boatwalk","👣","Walk along the promenade",40,{joy:13,energy:-5},{steps:2,nature:1},"Toby rides or walks beside a caregiver, well away from the water's edge.")],
+ tram:[a("bell","🚋","Listen to the tram bell",20,{joy:10},{curious:2,words:1},"Ding-ding! Toby tries to copy the sound.")],
+ station:[a("trains","🚆","Watch the trains",25,{joy:14},{curious:2,words:1},"Little wheels, big wheels, and a train that seems endless."),a("market","🍏","Visit the market with a parent",35,{food:24,joy:10},{words:1,curious:1},"A parent points out all the colours.")],
+ oldtown:[a("flags","🇪🇪","Spot the Estonian flags",45,{joy:18,energy:-4},{curious:2,words:1},"Blue, black and white flags flutter above the square."),a("lights","✨","Look at the festive lights",40,{joy:24,energy:-5,warmth:-4},{curious:2,words:1},"A little star lights up above the cobblestones."),a("towers","🏰","Look for the old towers",35,{joy:13,energy:-5},{curious:2,words:1},"A tower looks just like a giant upside-down ice cream cone."),a("cafe","🥣","Stop somewhere warm",40,{food:30,warmth:38,energy:10,joy:8},{},"A cosy indoor rest before heading home.")],
+ friend:[a("playdate","🎈","Share toys on a playdate",55,{joy:22,energy:-7},{friends:2,hands:1},"Toby and an imaginary little friend take turns with the toys."),a("blocks","🧱","Build a tower together",35,{joy:15,energy:-5},{hands:2,friends:1},"The tower is taller than a teddy bear."),a("snack","🍐","Share a snack with caregivers",25,{food:30,joy:9},{friends:1},"A caregiver makes sure everyone has a snack.")]
+};
+const SPECIAL=new Set(["snow","flags","puddle","picnic","leaf","lights"]);
+function available(s){return ACTIONS[s.place].filter(x=>!SPECIAL.has(x.id)||DAYS[s.day].goal===x.id)}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function newState(){
+ return {day:0,time:480,place:"home",mode:"walk",coat:false,needs:{food:84,energy:88,warmth:90,joy:75,health:100},
+   skills:Object.fromEntries(SKILLS.map(k=>[k.id,0])),star:false,stars:0,rescues:0,turns:0,seen:[],log:[],stage:"play",
+   message:"Good morning! Pick somewhere on the map or start with breakfast.",memories:[]};
+}
+function addLog(s,text){s.log.unshift(text);s.log=s.log.slice(0,5);s.message=text}
+function gain(s,xp){
+ let newly=[];for(let k of Object.keys(xp||{})){const spec=SKILLS.find(q=>q.id===k);if(!spec)continue;const before=s.skills[k];s.skills[k]=clamp(before+xp[k],0,spec.need);if(before<spec.need&&s.skills[k]===spec.need)newly.push(spec.icon+" "+spec.label)}
+ return newly;
+}
+function bump(s,changes){for(let [k,d] of Object.entries(changes))s.needs[k]=clamp(s.needs[k]+d,0,100)}
+function advance(s,mins,outside){
+ s.time+=mins;s.turns++;
+ const scale=mins/60,season=DAYS[s.day].season;
+ const chill=outside?(season==="winter"?(s.coat?3:12):season==="autumn"?(s.coat?2:6):season==="spring"?(s.coat?1:4):1): -1.5;
+ bump(s,{food:-5*scale,energy:-4*scale,warmth:-chill*scale,joy:-1.6*scale});
+}
+function finishDay(s,rescue=false){
+ if(s.stage!=="play")return;s.stage="evening";
+ let summary=s.star?"You did the family plan!":"A busy day, and it's okay if not every plan happened.";
+ s.memories.push({day:s.day,star:s.star,care:rescue?"Extra care":"Safe and sound"});
+ s.message=summary+" Time for a cuddle, supper and bedtime.";
+}
+function care(s){
+ if(s.stage!=="play")return;
+ let n=s.needs;const worst=Math.min(n.food,n.energy,n.warmth);
+ if(worst<20)bump(s,{health:-9});else if(worst>50)bump(s,{health:3});
+ if(worst<=7||n.health<=35){
+  s.rescues++;s.place="home";s.coat=false;bump(s,{food:60,energy:58,warmth:64,joy:20,health:60});s.message="A caregiver noticed Toby needed help. Warm clothes, a snack and a nap. Safe at home.";
+  s.time+=75;if(s.time>=1110)finishDay(s,true);return;
+ }
+ if(s.time>=1110){s.place="home";finishDay(s)}
+}
+function act(s,action){
+ if(s.stage!=="play")return;
+ advance(s,action.mins,!PLACES[s.place].inside);
+ bump(s,action.changes);
+ if(action.id==="coat")s.coat=true;
+ let badges=gain(s,action.xp);
+ let msg=action.message;
+ if(DAYS[s.day].goal===action.id&&DAYS[s.day].loc===s.place&&!s.star){s.star=true;s.stars++;msg+=" ⭐ Family plan complete!"}
+ if(badges.length)msg+=" New skill: "+badges.join(", ")+"!";
+ addLog(s,msg);care(s);
+}
+function travel(s,dest,distance,tram=false){
+ if(s.stage!=="play"||dest===s.place)return;
+ let slow=tram?18:Math.max(10,Math.round(distance*(s.mode==="trike"?.09:.18)/5)*5);
+ if(tram){advance(s,slow,false);bump(s,{warmth:8,joy:6});gain(s,{curious:1})}
+ else{advance(s,slow,true);if(s.mode==="trike"){bump(s,{energy:-3,joy:5});gain(s,{balance:1})}}
+ s.place=dest;let text=tram?"Ding-ding! You rode the tram with a caregiver.":s.mode==="trike"?"Wheee! You rode the assisted tricycle with a caregiver.":"You toddled or walked with a caregiver.";
+ addLog(s,text+" Arrived at "+PLACES[dest].title+".");care(s);
+}
+function nextDay(s){
+ if(s.stage!=="evening")return;
+ if(s.day===DAYS.length-1){s.stage="complete";s.message="A whole year of little adventures!";return}
+ s.day++;s.time=480;s.place="home";s.coat=false;s.star=false;s.turns=0;s.stage="play";s.seen=[];s.needs={food:84,energy:88,warmth:90,joy:75,health:100};s.message=DAYS[s.day].story;
+}
+
+
+const MAP={"roads":[["Rannamäe tee",[[612,410],[621,406],[630,406],[642,413]],1],["Nunne",[[447,515],[440,503]],1],["",[[462,531],[493,527]],0],["Kopli",[[430,467],[405,467],[369,446]],1],["Telliskivi",[[182,583],[234,534]],1],["Põhja pst",[[496,417],[475,429],[460,451]],1],["",[[496,417],[517,439]],0],["",[[496,417],[425,411]],0],["Vana-Kalamaja",[[425,411],[430,467]],1],["",[[520,442],[540,465]],0],["",[[505,567],[509,567],[529,548],[541,528]],0],["",[[497,547],[496,527]],0],["",[[507,580],[528,575],[541,569],[568,536]],0],["",[[535,509],[524,495]],0],["",[[581,443],[573,440],[546,470]],0],["",[[581,447],[605,445]],0],["",[[595,475],[574,466]],0],["",[[568,477],[582,485]],0],["",[[525,487],[510,492],[510,494]],0],["",[[618,486],[601,500],[594,499]],0],["",[[601,500],[603,504],[601,538],[599,548],[593,557]],0],["",[[625,452],[623,452],[618,465],[618,495],[625,592],[629,595]],0],["",[[549,566],[581,553],[596,553]],0],["",[[512,580],[515,581]],0],["",[[528,575],[530,585]],0],["",[[540,569],[544,583]],0],["",[[534,602],[521,603],[507,609]],0],["",[[507,580],[507,591],[496,612]],0],["",[[532,544],[552,547],[556,550]],0],["Vabriku",[[369,446],[328,420],[296,410],[228,376],[207,361],[179,329]],1],["",[[261,434],[276,401],[339,315],[344,306],[348,286]],0],["",[[594,499],[601,487]],0],["",[[607,530],[602,530]],0],["",[[505,580],[502,581]],0],["",[[430,612],[431,602]],0],["",[[451,596],[458,577],[462,573]],0],["Salme",[[303,282],[238,378]],1],["",[[302,411],[311,395],[336,362]],0],["",[[313,453],[312,449],[326,420]],0],["",[[326,420],[376,344]],0],["",[[439,506],[449,509]],0],["",[[541,528],[529,525],[496,527]],0],["",[[541,528],[556,492],[568,477],[577,458]],0],["Põhja pst",[[653,384],[601,372]],1],["",[[278,490],[284,493],[306,496],[362,488],[367,491],[411,478],[414,475],[414,468]],0],["",[[592,596],[578,596]],0],["",[[502,581],[499,582]],0],["",[[499,582],[473,627]],0],["",[[515,581],[527,592],[530,592]],0],["",[[546,567],[551,578]],0],["",[[551,581],[551,582]],0],["",[[551,578],[551,581]],0],["",[[616,585],[617,585]],0],["",[[466,550],[466,551]],0],["",[[465,551],[464,552]],0],["",[[463,552],[462,553]],0],["",[[447,557],[462,553]],0],["",[[469,565],[476,565]],0],["",[[470,583],[478,578],[482,566],[476,565]],0],["",[[552,500],[574,515]],0],["",[[431,602],[432,595]],0],["",[[431,592],[451,596]],0],["",[[449,576],[450,587],[453,592]],0],["",[[462,573],[469,565]],0],["",[[483,577],[476,594],[460,607]],0],["",[[432,595],[429,586]],0],["",[[616,563],[601,560]],0],["Vana-Kalamaja",[[494,219],[465,251],[450,277],[434,315],[415,399]],1],["",[[585,431],[592,431],[604,425],[610,427]],0],["",[[402,420],[369,446]],0],["",[[546,470],[535,482],[525,487]],0],["Telliskivi",[[234,534],[270,498]],1],["Telliskivi",[[295,472],[306,460]],1],["Kopli",[[171,381],[201,407],[305,455],[306,460]],1],["",[[631,487],[618,486]],0],["Nunne",[[447,515],[475,541],[487,546],[497,547]],1],["Nunne",[[437,505],[447,515]],1],["Kopli",[[369,446],[313,453]],1],["",[[611,423],[612,410]],0],["",[[292,380],[281,373],[276,364],[256,351]],0],["",[[441,517],[439,515],[439,506]],0],["",[[451,596],[455,609]],0],["",[[614,616],[617,595],[617,568],[614,557]],0],["",[[587,487],[603,460],[610,427]],0],["",[[568,536],[578,523]],0],["",[[501,503],[496,527]],0],["",[[587,487],[574,515],[568,536]],0],["",[[460,451],[450,437]],0],["",[[610,427],[611,424]],0],["Rannamäe tee",[[440,503],[453,492]],1],["",[[439,506],[432,500]],0],["Toompuiestee",[[360,568],[369,556],[397,531]],1],["",[[581,443],[584,435]],0],["",[[546,470],[563,484]],0],["",[[540,465],[546,470]],0],["",[[531,555],[540,561]],0],["",[[526,551],[527,552]],0],["",[[540,561],[542,563]],0],["",[[542,563],[544,564]],0],["",[[527,552],[531,555]],0],["",[[593,557],[569,598],[564,612]],0],["",[[613,585],[616,585]],0],["",[[458,350],[464,358],[457,368],[455,377]],0],["Rannamäe tee",[[503,455],[519,444]],1],["Põhja pst",[[524,357],[507,392]],1],["Rannamäe tee",[[468,481],[503,455]],1],["Põhja pst",[[587,370],[612,376],[615,386],[619,387]],1],["",[[608,530],[607,530]],0],["",[[621,528],[608,530]],0],["",[[556,581],[565,581],[577,585]],0],["",[[553,603],[552,608],[564,612]],0],["",[[551,582],[556,581]],0],["",[[556,581],[553,600]],0],["",[[551,582],[530,585],[530,592],[534,602]],0],["",[[537,604],[539,599],[553,603],[553,600]],0],["Niine",[[424,362],[427,369],[507,392]],1],["",[[272,496],[287,509]],0],["",[[367,491],[352,494],[352,500],[359,513],[352,518],[350,523],[339,534],[327,543]],0],["",[[612,410],[614,394]],0],["Telliskivi",[[306,460],[313,453]],1],["",[[196,612],[223,584]],0],["",[[284,513],[282,516]],0],["",[[282,516],[285,514]],0],["",[[285,512],[284,513]],0],["",[[285,514],[286,513]],0],["",[[287,509],[285,512]],0],["",[[286,513],[287,509]],0],["",[[611,424],[611,423]],0],["",[[493,527],[494,527]],0],["",[[496,527],[494,527]],0],["Rannamäe tee",[[519,444],[527,438],[545,442],[556,440],[612,410]],1],["Põhja pst",[[507,392],[496,417]],1],["",[[505,580],[507,580]],0],["Kopli",[[460,451],[430,467]],1],["",[[380,399],[392,405],[402,420]],0],["",[[534,602],[544,583]],0],["",[[530,592],[539,599]],0],["",[[591,583],[613,585]],0],["",[[583,575],[592,577],[591,583]],0],["",[[534,602],[536,604]],0],["",[[578,523],[594,499]],0],["",[[544,583],[553,603]],0],["",[[601,487],[606,475]],0],["Nunne",[[497,547],[503,552],[505,567]],1],["Nunne",[[505,567],[505,580]],1],["",[[577,458],[581,443]],0],["Toompuiestee",[[437,505],[440,503]],1],["Toompuiestee",[[431,506],[409,521]],1],["Toompuiestee",[[416,519],[437,505]],1],["Toompuiestee",[[339,615],[360,568]],1],["Toompuiestee",[[391,533],[365,557],[345,595]],1],["Toompuiestee",[[409,521],[404,523]],1],["Rannamäe tee",[[450,491],[437,501]],1],["Rannamäe tee",[[517,442],[469,478]],1],["",[[450,437],[439,425]],0],["Rannamäe tee",[[463,482],[450,491]],1],["Toompuiestee",[[397,531],[411,522]],1],["",[[584,435],[585,431]],0],["Salme",[[237,380],[220,416]],1],["",[[425,411],[415,412]],0],["Rannamäe tee",[[517,439],[517,442]],1],["Rannamäe tee",[[469,478],[463,482]],1],["Toompuiestee",[[437,501],[431,506]],1],["",[[583,485],[587,487]],0],["",[[582,485],[583,485]],0],["",[[601,560],[593,557]],0],["Rannamäe tee",[[453,492],[468,481]],1],["",[[547,513],[535,509]],0],["",[[524,495],[525,487]],0],["Telliskivi",[[270,498],[295,472]],1],["",[[444,480],[457,470],[443,478],[444,480]],0],["",[[415,412],[402,420]],0],["Nunne",[[440,503],[437,501]],1],["Nunne",[[437,501],[437,505]],1],["Toompuiestee",[[404,523],[391,533]],1],["Toompuiestee",[[411,522],[416,519]],1],["Toompuiestee",[[345,595],[334,620]],1],["Salme",[[238,378],[237,380]],1],["",[[457,593],[470,583]],0],["",[[453,592],[457,593]],0],["",[[541,569],[549,566]],0],["",[[510,494],[509,498],[502,500],[501,503]],0],["",[[416,409],[427,410],[426,404],[424,404],[427,399],[415,399],[416,409]],0],["",[[614,557],[609,542]],0],["Põhja pst",[[619,387],[626,390]],1],["Vana-Kalamaja",[[415,399],[415,412]],1],["",[[282,516],[279,518],[301,552]],0],["Tööstuse",[[222,215],[156,159]],1],["Volta",[[148,361],[259,248]],1],["Tööstuse",[[290,271],[368,341],[419,357],[424,362]],1],["",[[524,357],[385,290],[348,286],[290,271]],0],["",[[61,366],[44,373],[37,366],[-14,388]],0],["",[[199,567],[153,538],[114,509],[92,431],[45,333],[35,321],[-6,286],[-9,286]],0],["",[[368,341],[377,323],[375,316],[387,291]],0],["Kungla",[[171,381],[254,298],[283,265]],1],["Kungla",[[331,207],[336,208],[341,213]],1],["",[[222,330],[252,358]],0],["",[[236,314],[249,326]],0],["",[[253,299],[275,320],[336,362]],0],["",[[369,253],[373,251],[409,205]],0],["",[[135,141],[137,138],[126,112],[116,96],[104,83],[103,77]],0],["Kopli",[[112,329],[32,274],[-17,234]],1],["Kungla",[[283,265],[314,203]],1],["Peetri",[[232,204],[241,197],[260,166],[260,149]],1],["Tööstuse",[[78,93],[62,79]],1],["",[[294,119],[334,142],[353,146]],0],["",[[276,123],[268,118]],0],["Kalaranna",[[256,145],[213,141],[180,148],[165,154]],1],["Kalaranna",[[264,146],[256,145]],1],["Kalaranna",[[437,189],[366,162],[333,155],[264,146]],1],["",[[349,159],[358,123]],0],["",[[393,198],[380,191],[370,189],[361,192],[356,199],[356,204]],0],["Salme",[[355,205],[341,213]],1],["Erika",[[-17,234],[75,96]],1],["Tööstuse",[[151,154],[128,135]],1],["Vesilennuki",[[407,155],[406,152],[358,123]],1],["",[[146,284],[121,263],[105,253],[101,246],[102,242],[114,229],[117,216],[123,209],[114,199],[117,196]],0],["",[[146,284],[192,317]],0],["Peetri",[[283,112],[299,88],[308,84]],1],["",[[369,253],[384,285]],0],["",[[356,204],[355,205]],0],["",[[369,85],[362,100],[358,123]],0],["",[[268,118],[255,139]],0],["",[[255,139],[236,128],[238,124]],0],["Vesilennuki",[[358,123],[353,122],[308,93]],1],["",[[176,247],[117,196]],0],["",[[142,218],[178,179]],0],["Tööstuse",[[62,79],[48,67],[29,63],[-80,50],[-105,51]],1],["Erika",[[75,96],[78,93]],1],["",[[283,112],[294,119]],0],["",[[238,124],[250,107],[268,118]],0],["Peetri",[[275,129],[276,123]],1],["Peetri",[[272,131],[275,129]],1],["Peetri",[[260,149],[261,144]],1],["Peetri",[[261,144],[272,131]],1],["Peetri",[[276,123],[283,112]],1],["",[[357,206],[358,213],[376,227]],0],["Tööstuse",[[156,159],[151,154]],1],["Kalaranna",[[165,154],[156,159]],1],["Tööstuse",[[128,135],[78,93]],1],["Vesilennuki",[[308,84],[308,93]],1],["Kopli",[[171,381],[148,361]],1],["Tööstuse",[[283,265],[259,248]],1],["",[[156,159],[126,183],[115,197]],0],["Salme",[[341,213],[303,282]],1],["Tööstuse",[[259,248],[222,215]],1],["Tööstuse",[[290,271],[283,265]],1],["Peetri",[[222,215],[232,204]],1],["Kungla",[[314,203],[331,207]],1],["",[[348,222],[369,253]],0],["Kopli",[[148,361],[112,329]],1],["",[[158,228],[167,219],[172,225]],0],["",[[341,213],[348,222]],0],["",[[355,205],[357,206]],0],["",[[222,286],[187,256]],0],["",[[187,256],[176,247]],0],["",[[176,247],[187,256]],0],["",[[511,227],[505,221],[498,218],[494,219]],0],["",[[475,240],[510,268],[537,294],[548,300]],0],["",[[556,318],[548,322],[506,307],[482,297],[450,279]],0],["",[[444,292],[425,283],[386,234]],0],["",[[411,302],[424,282]],0],["",[[454,271],[400,218]],0],["",[[466,251],[450,240],[417,209],[409,205]],0],["Vesilennuki",[[407,155],[445,156]],1],["",[[417,209],[431,198],[435,188]],0],["Põhja pst",[[587,370],[524,357]],1],["Kalaranna",[[596,327],[578,313],[566,298],[544,248],[537,238],[527,228],[497,212]],1],["",[[377,323],[393,327],[402,326],[418,331],[420,335],[429,338]],0],["",[[409,205],[393,198]],0],["",[[596,344],[579,328]],0],["",[[589,360],[560,324],[548,300]],0],["Vesilennuki",[[449,156],[445,156]],1],["",[[387,291],[384,285]],0],["",[[384,285],[381,289]],0],["Kalasadama",[[589,361],[587,370]],1],["",[[650,348],[641,348],[609,333]],0],["Kalasadama",[[599,338],[589,361]],1],["Põhja pst",[[601,372],[589,370]],1],["Kalaranna",[[446,192],[437,189]],1],["Kalaranna",[[497,212],[467,202],[446,192]],1],["Vesilennuki",[[446,192],[444,185]],1],["",[[609,333],[600,333]],0],["Vesilennuki",[[444,185],[442,188],[437,189]],1],["Vesilennuki",[[445,156],[444,185]],1],["Kalasadama",[[606,320],[599,331]],1],["Kalasadama",[[628,298],[620,300],[606,320]],1],["",[[386,234],[376,227]],0],["",[[548,300],[528,256],[511,227]],0],["Kalasadama",[[599,331],[599,338]],1],["Kalaranna",[[599,331],[596,327]],1],["",[[600,321],[597,322],[578,306],[578,303],[595,290],[626,272],[592,254],[574,249]],0],["",[[519,193],[528,215]],0],["Kalasadama",[[648,296],[628,298]],1],["Põhja pst",[[589,370],[587,370]],1],["",[[574,249],[541,233],[528,215]],0]],"parks":[["Tornide väljak",[[444,501],[519,445],[536,465],[543,471],[537,476],[534,475],[534,479],[521,483],[520,481],[506,487],[497,498],[492,508],[488,508],[490,525],[473,527],[472,517],[461,523],[458,523],[446,508],[444,501]]],["Kalamaja kalmistupark",[[231,219],[266,160],[306,163],[307,157],[351,164],[348,192],[338,192],[335,204],[332,205],[322,202],[325,190],[322,189],[315,189],[311,201],[298,198],[273,255],[257,242],[258,239],[255,240],[231,219]]]],"coast":[[687,229],[686,222],[681,222],[681,226],[679,227],[679,223],[676,223],[677,227],[674,227],[674,223],[669,223],[670,230],[664,231],[666,263],[650,264],[649,271],[639,276],[636,282],[601,298],[600,299],[605,317],[595,319],[581,306],[580,303],[598,290],[635,270],[633,266],[632,268],[627,268],[618,261],[625,248],[624,247],[616,260],[611,256],[610,249],[579,245],[553,233],[539,224],[533,212],[524,201],[522,195],[523,191],[519,185],[513,171],[513,166],[509,159],[484,136],[468,129],[459,121],[458,100],[457,109],[453,110],[451,107],[451,101],[449,97],[452,36],[457,34],[433,9],[403,9],[402,13],[432,11],[449,29],[446,82],[376,78],[374,78],[374,81],[369,81],[363,77],[364,76],[357,70],[353,70],[348,67],[348,64],[346,65],[327,53],[308,83],[303,80],[302,81],[284,109],[255,91],[273,59],[274,60],[277,56],[276,55],[292,26],[290,24],[261,75],[246,105],[238,100],[236,102],[233,100],[234,98],[228,94],[212,117],[131,65],[110,35],[114,31],[117,35],[114,29],[105,-41],[106,-42]],"tram":[[[-592,-43],[-537,12],[-528,19],[-520,22],[-509,22],[-471,15],[-403,12],[-382,13],[-163,61],[-152,67],[-139,80],[-83,143],[-39,195],[-34,202],[-24,223],[-16,232],[-13,240],[7,260],[38,284],[118,338],[197,407],[302,457],[309,457],[318,454],[328,453],[369,451],[403,471],[417,472],[437,470],[470,451]],[[470,450],[435,469],[417,471],[404,470],[369,450],[328,452],[303,456],[207,411],[189,399],[116,335],[38,283],[7,258],[-12,239],[-15,232],[-25,219],[-33,201],[-39,193],[-89,135],[-147,70],[-154,64],[-167,59],[-387,11],[-475,14],[-508,21],[-519,21],[-528,18],[-541,7],[-631,-84],[-661,-110]],[[470,451],[485,440],[502,422],[513,405],[526,379],[531,374],[544,373],[576,380]],[[587,382],[539,371],[527,375],[512,405],[501,422],[486,438],[470,450]],[[576,380],[618,392],[635,400],[639,404]],[[639,402],[620,392],[594,383],[587,382]],[[245,177],[255,163]]],"places":{"home":[189,222],"courtyard":[170,179],"nursery":[222,258],"park":[299,202],"arsenal":[71,138],"harbour":[313,85],"tram":[157,371],"station":[424,470],"oldtown":[541,595],"friend":[345,317]},"routes":{"home|nursery":[[189,222],[185,222],[198,233],[184,251],[221,282],[240,262],[222,258]],"home|park":[[189,222],[185,222],[198,233],[184,251],[222,282],[255,248],[255,240],[292,193],[303,195],[299,202]],"home|tram":[[189,222],[185,222],[198,233],[184,251],[219,284],[198,306],[191,322],[153,360],[157,371]],"home|station":[[189,222],[185,222],[198,233],[184,251],[219,284],[183,330],[205,354],[243,384],[296,410],[328,420],[406,469],[417,469],[419,474],[424,470]],"home|oldtown":[[189,222],[185,222],[198,233],[184,251],[219,284],[183,330],[205,354],[243,384],[296,410],[328,420],[405,467],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"courtyard|home":[[170,179],[175,182],[162,198],[182,220],[189,222]],"courtyard|nursery":[[170,179],[180,182],[255,246],[240,262],[222,258]],"courtyard|park":[[170,179],[180,182],[231,220],[249,210],[253,200],[277,212],[292,193],[303,195],[299,202]],"courtyard|harbour":[[170,179],[174,178],[158,163],[161,159],[187,149],[220,144],[239,146],[240,140],[254,140],[268,118],[276,123],[302,85],[313,85]],"courtyard|tram":[[170,179],[175,182],[162,198],[174,211],[167,219],[184,235],[178,245],[219,284],[198,306],[191,322],[153,360],[157,371]],"courtyard|station":[[170,179],[180,182],[283,265],[368,341],[423,360],[420,400],[426,414],[431,472],[424,470]],"courtyard|oldtown":[[170,179],[180,182],[283,265],[368,341],[423,360],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"courtyard|friend":[[170,179],[180,182],[339,316],[345,317]],"nursery|park":[[222,258],[240,262],[255,248],[255,240],[292,193],[303,195],[299,202]],"nursery|tram":[[222,258],[240,262],[198,306],[191,322],[153,360],[157,371]],"nursery|station":[[222,258],[240,262],[254,249],[260,251],[368,341],[423,360],[420,400],[426,414],[431,472],[424,470]],"nursery|oldtown":[[222,258],[240,262],[254,249],[260,251],[368,341],[423,360],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"park|tram":[[299,202],[303,195],[292,193],[255,240],[255,248],[198,306],[191,322],[153,360],[157,371]],"park|station":[[299,202],[303,195],[336,208],[369,252],[387,292],[433,315],[420,385],[431,472],[424,470]],"arsenal|home":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[158,163],[175,179],[162,198],[182,220],[189,222]],"arsenal|courtyard":[[71,138],[71,144],[78,150],[118,177],[121,188],[155,161],[174,178],[170,179]],"arsenal|nursery":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[255,246],[240,262],[222,258]],"arsenal|park":[[71,138],[71,144],[78,150],[118,177],[121,188],[156,159],[187,149],[230,145],[232,151],[268,162],[261,179],[303,195],[299,202]],"arsenal|harbour":[[71,138],[71,144],[84,153],[108,122],[151,154],[183,143],[254,140],[268,118],[276,123],[302,85],[313,85]],"arsenal|tram":[[71,138],[71,144],[78,150],[118,177],[121,188],[103,218],[89,256],[86,278],[91,313],[113,328],[157,371]],"arsenal|station":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[368,341],[421,358],[424,367],[420,400],[426,414],[431,472],[424,470]],"arsenal|oldtown":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[368,341],[421,358],[424,367],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"arsenal|friend":[[71,138],[71,144],[78,150],[118,177],[121,188],[144,168],[159,162],[339,316],[345,317]],"harbour|home":[[313,85],[302,85],[276,123],[268,118],[254,140],[240,140],[239,146],[220,144],[187,149],[161,159],[158,163],[175,179],[162,198],[182,220],[189,222]],"harbour|nursery":[[313,85],[299,88],[260,146],[260,161],[268,162],[249,210],[267,226],[255,240],[255,248],[240,262],[222,258]],"harbour|park":[[313,85],[299,88],[259,151],[260,161],[268,162],[261,179],[303,195],[299,202]],"harbour|tram":[[313,85],[299,88],[260,146],[260,161],[268,162],[249,210],[267,226],[255,240],[258,243],[153,360],[157,371]],"harbour|station":[[313,85],[308,84],[308,93],[357,125],[352,156],[356,157],[355,163],[363,165],[352,164],[351,188],[359,195],[358,213],[386,233],[425,283],[444,292],[420,385],[431,472],[424,470]],"harbour|oldtown":[[313,85],[308,84],[308,93],[357,125],[352,156],[356,157],[355,163],[363,165],[352,164],[351,188],[359,195],[358,213],[386,233],[425,283],[444,292],[420,385],[430,467],[441,497],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]],"station|tram":[[424,470],[416,473],[417,469],[398,466],[363,448],[311,449],[309,454],[304,453],[201,407],[156,367],[157,371]],"oldtown|park":[[541,595],[539,599],[515,581],[505,580],[503,552],[467,532],[447,509],[433,478],[426,414],[420,400],[423,359],[433,315],[387,292],[369,252],[336,208],[303,195],[299,202]],"oldtown|tram":[[541,595],[539,599],[515,581],[505,580],[503,552],[472,539],[442,510],[434,511],[407,477],[393,480],[355,458],[322,455],[321,449],[311,449],[308,454],[258,434],[201,407],[156,367],[157,371]],"oldtown|station":[[541,595],[539,599],[515,581],[505,580],[503,552],[467,532],[447,509],[432,474],[424,470]],"friend|home":[[345,317],[338,316],[303,284],[254,249],[221,282],[184,251],[198,233],[185,222],[189,222]],"friend|nursery":[[345,317],[338,316],[260,251],[254,249],[240,262],[222,258]],"friend|park":[[345,317],[339,316],[283,265],[313,201],[303,195],[299,202]],"friend|harbour":[[345,317],[339,316],[255,240],[267,226],[249,210],[268,162],[260,161],[261,144],[275,129],[299,88],[313,85]],"friend|tram":[[345,317],[338,316],[283,270],[171,379],[156,367],[157,371]],"friend|station":[[345,317],[369,340],[423,360],[420,400],[426,414],[431,472],[424,470]],"friend|oldtown":[[345,317],[369,340],[423,360],[420,400],[426,414],[430,467],[447,509],[467,532],[503,552],[505,580],[515,581],[539,599],[541,595]]},"labels":[["Kopli",231,421,30],["Volta",210,298,-46],["Vabriku",263,393,32],["Kalaranna",366,162,14],["Peetri",260,166,-63],["Kungla",236,314,-46],["Põhja pst",531,358,12],["Telliskivi",205,562,-43],["Vana-Kalamaja",436,311,-66],["Tööstuse",180,129,15]]};
+const NPCS=[
+ {id:"stroller",place:"courtyard",title:"A parent & baby",icon:"👶",offset:[-35,40],action:"stroller"},
+ {id:"cat",place:"courtyard",title:"Neighbourhood cat",icon:"🐈",offset:[42,-18],action:"cat"},
+ {id:"dog",place:"park",title:"Dog walker",icon:"🐕",offset:[42,-30],action:"dog"},
+ {id:"ball",place:"park",title:"Kids playing football",icon:"⚽",offset:[55,29],action:"ball"}
+];
+let state=newState(),busy=false,travelAnim=null,highlight=null;const STORE="toby-baby-year-v1";
+const el=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(_){}}
+function restore(){try{let s=JSON.parse(localStorage.getItem(STORE)||"null");if(s&&Number.isInteger(s.day)&&s.day>=0&&s.day<DAYS.length&&PLACES[s.place]&&["play","evening","complete"].includes(s.stage)&&s.needs&&s.skills&&Array.isArray(s.memories)&&Array.isArray(s.log)){state={...newState(),...s}}}catch(_){}}
+const path=pts=>pts.map((p,i)=>(i?"L":"M")+p.join(" ")).join(" ");
+const points=pts=>pts.map(p=>p.join(",")).join(" ");
+function svgEl(tag,attrs={},text=null){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(let[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==null)n.textContent=text;return n}
+function buildMap(){
+ const sea=MAP.coast.concat([[0,0],[640,0]]);
+ el("sea").setAttribute("points",points(sea));el("seaClipShape").setAttribute("points",points(sea));
+ const parks=el("parks"),minor=el("minorRoads"),major=el("majorRoads"),rails=el("rails"),labels=el("roadLabels"),landmarks=el("landmarks"),npcs=el("npcs");
+ for(let [name,p] of MAP.parks){parks.append(svgEl("polygon",{points:points(p),class:"parkshape"}));if(name.includes("Kalamaja")){for(let i=0;i<12;i++){let x=280+(i*29%55),y=172+(i*17%50);parks.append(svgEl("g",{transform:"translate("+x+" "+y+")",class:"tree"},null));let g=parks.lastChild;g.append(svgEl("rect",{x:-2,y:4,width:4,height:9,fill:"#8c674a"}),svgEl("circle",{r:7,fill:"var(--tree)"}),svgEl("circle",{cx:-3,cy:-3,r:4,fill:"var(--treeLight)"}))}}}
+ for(let [name,pts,m] of MAP.roads){let v=svgEl("path",{d:path(pts),class:m?"roadMajor":"roadMinor"});(m?major:minor).append(v)}
+ for(let pts of MAP.tram){rails.append(svgEl("path",{d:path(pts),class:"rail"}))}
+ for(let [name,x,y,angle] of MAP.labels)labels.append(svgEl("text",{x,y,transform:"rotate("+angle+" "+x+" "+y+")",class:"roadLabel"},name));
+ for(let id of Object.keys(PLACES)){
+  const [x,y]=MAP.places[id],p=PLACES[id],g=svgEl("g",{transform:"translate("+x+" "+y+")",class:"pin",tabindex:"0",role:"button","aria-label":"Visit "+p.title,"data-place":id});
+  g.append(svgEl("circle",{r:20,class:"pinDisc"}),svgEl("text",{y:8,class:"pinIcon"},p.icon),svgEl("text",{y:["oldtown","harbour","courtyard"].includes(id)?-30:id==="home"?5:34,x:id==="home"?-26:0,"text-anchor":id==="home"?"end":"middle",class:"pinLabel"},p.short));landmarks.append(g);
+  g.addEventListener("click",()=>go(id));g.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();go(id)}});
+ }
+ for(let npc of NPCS){
+  const [x,y]=MAP.places[npc.place],g=svgEl("g",{transform:"translate("+(x+npc.offset[0])+" "+(y+npc.offset[1])+")",role:"button",tabindex:"0",class:"npc","aria-label":"Meet "+npc.title,"data-npc":npc.id});
+  g.append(svgEl("circle",{r:15,fill:"#fff7da",stroke:"#b79a70","stroke-width":2}),svgEl("text",{y:6,class:"npcIcon"},npc.icon));npcs.append(g);
+  const meet=()=>{highlight=npc.action;go(npc.place,false,true)};
+  g.addEventListener("click",meet);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();meet()}});
+ }
+}
+function route(a,b){
+ if(a===b)return [MAP.places[a]];const key=a<b?a+"|"+b:b+"|"+a,points=MAP.routes[key]||[MAP.places[a],MAP.places[b]];
+ return a<b?points:points.slice().reverse();
+}
+function dist(pts){let d=0;for(let i=1;i<pts.length;i++)d+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return d}
+function position(pts,t){
+ if(pts.length===1)return pts[0];let left=dist(pts)*t;
+ for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(left<=d||i===pts.length-1){let f=clamp(left/(d||1),0,1);return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}left-=d}return pts[pts.length-1];
+}
+function setPlayer(pos,mode=state.mode,tram=false){
+ let [x,y]=pos;el("player").setAttribute("transform","translate("+x+" "+y+")");
+ el("wheels").setAttribute("visibility",mode==="trike"&&!tram?"visible":"hidden");
+ el("rideTram").setAttribute("visibility",tram?"visible":"hidden");
+ el("baby").setAttribute("visibility",tram?"hidden":"visible");
+ el("carer").setAttribute("visibility",tram?"hidden":"visible");
+}
+function go(dest,tram=false,meet=false){
+ if(busy||state.stage!=="play")return;
+ if(dest===state.place){render();if(meet)el("actionHeading").scrollIntoView({behavior:"smooth",block:"nearest"});return}
+ let origin=state.place,pts=route(origin,dest),d=dist(pts);busy=true;el("routeTrace").setAttribute("d",path(pts));render();
+ const begin=performance.now(),duration=tram?900:Math.min(1200,Math.max(400,d*(state.mode==="trike"?1.5:2.6)));
+ function frame(now){let t=clamp((now-begin)/duration,0,1);setPlayer(position(pts,t),state.mode,tram);
+  if(t<1){requestAnimationFrame(frame);return}
+  travel(state,dest,d,tram);busy=false;el("routeTrace").setAttribute("d","");render();save();
+  if(meet)el("actionHeading").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+ requestAnimationFrame(frame);
+}
+function setMode(mode){if(busy||state.stage!=="play")return;state.mode=mode;state.message=mode==="trike"?"Helmet on! A caregiver pushes or walks alongside the tricycle.":"A little walk with a caregiver.";render();save()}
+const meters=[["food","🥣","Food"],["energy","💤","Energy"],["warmth","🧥","Warmth"],["joy","☀️","Joy"],["health","❤️","Health"]];
+const skillIcon=k=>(SKILLS.find(q=>q.id===k)||{}).icon||"✦";
+function timeLabel(t){return String(Math.min(23,Math.floor(t/60))).padStart(2,"0")+":"+String(Math.floor(t%60)).padStart(2,"0")}
+function changes(action){return Object.entries(action.changes||{}).filter(([k,v])=>v>4).map(([k,v])=>(meters.find(q=>q[0]===k)||[])[1]+"+"+v).concat(Object.entries(action.xp||{}).map(([k,v])=>skillIcon(k)+"+"+v)).join(" · ")}
+function render(){
+ const day=DAYS[state.day];document.body.dataset.season=day.season;
+ el("calendar").textContent=day.date;el("clock").textContent=timeLabel(state.time);
+ el("weather").textContent=day.weather;el("progress").textContent=(state.day+1)+"/"+DAYS.length+" adventure days";el("stars").textContent=state.stars+" / "+DAYS.length;
+ el("timeline").innerHTML=DAYS.map((d,i)=>'<div class="piptile '+(i===state.day?"here":i<state.day?"past":"")+'" title="'+esc(d.date)+'">'+(i===state.day?"●":i<state.day?"✓":"·")+"</div>").join("");
+ el("needs").innerHTML=meters.map(([k,icon,name])=>{let v=Math.round(state.needs[k]);return '<div class="meter"><span>'+icon+' '+name+' <b>'+v+'</b></span><div class="bar"><i style="width:'+v+'%;background:'+(v<25?"#dc775c":v<50?"#d5a448":"#65a875")+'"></i></div></div>'}).join("");
+ el("plan").textContent=state.star?"⭐ Done! "+day.plan:day.plan;el("planGo").disabled=busy||state.stage!=="play";el("planGo").textContent=state.star?"Visit again":"Go there ↗";
+ el("dayStory").textContent=day.story;
+ if(!busy)setPlayer(MAP.places[state.place]);el("map").classList.toggle("travelling",busy);
+ for(let pin of document.querySelectorAll(".pin")){pin.classList.toggle("current",pin.dataset.place===state.place);pin.classList.toggle("mission",pin.dataset.place===day.loc&&!state.star)}
+ el("walk").classList.toggle("selected",state.mode==="walk");el("trike").classList.toggle("selected",state.mode==="trike");
+ el("walk").disabled=el("trike").disabled=busy||state.stage!=="play";
+ el("locations").innerHTML=Object.entries(PLACES).map(([id,p])=>'<button data-go="'+id+'" class="'+(id===state.place?"selected":"")+'" '+(busy||state.stage!=="play"?"disabled":"")+'>'+p.icon+' '+esc(p.short)+(id===day.loc&&!state.star?" ★":"")+"</button>").join("");
+ el("location").textContent=PLACES[state.place].icon+" "+PLACES[state.place].title;
+ el("locationDesc").textContent=PLACES[state.place].description;
+ el("message").textContent=state.message;el("actionHeading").textContent=state.stage==="play"?"What shall Toby do?":state.stage==="evening"?"Good night!":"Baby year complete!";
+ let buttons=[];
+ if(state.stage==="play"){
+  for(let action of available(state)){let goal=day.goal===action.id&&day.loc===state.place&&!state.star;buttons.push('<button class="action '+(goal?"goal-action":"")+(highlight===action.id?" highlighted":"")+'" data-action="'+action.id+'" '+(busy?"disabled":"")+'><span class="action-title">'+action.icon+' '+esc(action.name)+(goal?" ★":"")+'</span><span class="effect">'+action.mins+' min '+(changes(action)?"· "+esc(changes(action)):"")+'</span></button>')}
+  if(state.place==="tram"||state.place==="station")buttons.push('<button class="action tramAction" id="ride" '+(busy?"disabled":"")+'><span class="action-title">🚋 Ride tram to '+(state.place==="tram"?"Balti jaam":"Volta")+'</span><span class="effect">18 min · a caregiver rides too</span></button>');
+  if(!PLACES[state.place].inside&&!state.seen.includes("surprise")){
+   buttons.push('<button class="action" id="surprise" '+(busy?"disabled":"")+'><span class="action-title">👀 Look for something strange</span><span class="effect">15 min · 🔎 +1</span></button>');
+  }
+  buttons.push('<button class="action end" id="bed" '+(busy?"disabled":"")+'><span class="action-title">🌙 Go home for bedtime</span><span class="effect">Finish this adventure day</span></button>');
+ }else if(state.stage==="evening"){buttons.push('<button class="action goal-action" id="next"><span class="action-title">☀️ Next adventure day →</span><span class="effect">A little later in 2026</span></button>');}
+ else{buttons.push('<div class="complete"><strong>🎉 Baby year finished!</strong><p>'+state.stars+' family stars · '+SKILLS.filter(k=>state.skills[k.id]>=k.need).length+' skill stickers</p><p>Toby explored every season. A whole new year of adventures awaits!</p></div><button class="action" id="restart">↻ Play the baby year again</button>')}
+ el("actions").innerHTML=buttons.join("");
+ el("skills").innerHTML=SKILLS.map(k=>'<div class="sticker '+(state.skills[k.id]>=k.need?"earned":"")+'"><span>'+k.icon+'</span><div>'+esc(k.label)+'<small>'+(state.skills[k.id]>=k.need?"Collected!":state.skills[k.id]+"/"+k.need)+'</small></div></div>').join("");
+ el("journal").innerHTML=state.log.map(t=>'<li>'+esc(t)+'</li>').join("")||"<li>New adventures will appear here.</li>";
+}
+const oddities=[
+ "A snowflake lands on a mitten and looks like a tiny star.",
+ "A flag flutters so hard it seems to wave hello.",
+ "A puddle reflects the sky upside down, like a secret little world.",
+ "A yellow ball rolls out from behind a bench. Its owner laughs.",
+ "A butterfly follows the picnic blanket as if it has been invited.",
+ "A gull struts past like a very important harbour captain.",
+ "A leaf spins down in a perfect little spiral.",
+ "A raindrop race starts on a window. Toby cheers for the smallest one.",
+ "A paper star glows above the cobblestones."
+];
+function actionClick(target){
+ if(busy)return;
+ if(target.dataset.action){const action=available(state).find(k=>k.id===target.dataset.action);if(action){act(state,action);highlight=null;render();save()}}
+ else if(target.id==="ride")go(state.place==="tram"?"station":"tram",true);
+ else if(target.id==="bed"){state.place="home";finishDay(state);render();save()}
+ else if(target.id==="next"){nextDay(state);render();save()}
+ else if(target.id==="surprise"){state.seen.push("surprise");act(state,a("surprise","👀","Look closer",15,{joy:14},{curious:1},oddities[state.day]));render();save()}
+ else if(target.id==="restart"){state=newState();render();save()}
+}
+el("locations").addEventListener("click",e=>{let b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+el("actions").addEventListener("click",e=>{let b=e.target.closest("button");if(b)actionClick(b)});
+el("planGo").addEventListener("click",()=>{highlight=DAYS[state.day].goal;go(DAYS[state.day].loc,false,true)});
+el("walk").addEventListener("click",()=>setMode("walk"));el("trike").addEventListener("click",()=>setMode("trike"));
+el("resetGame").addEventListener("click",()=>{if(confirm("Start the baby adventure over?")){state=newState();busy=false;render();save()}});
+restore();buildMap();render();
+const tramPath=route("tram","station");function tramLoop(now){const t=(now/14000)%2,pt=position(tramPath,t<1?t:2-t);el("tinyTram").setAttribute("transform","translate("+pt[0]+" "+pt[1]+")");requestAnimationFrame(tramLoop)}if(!matchMedia("(prefers-reduced-motion: reduce)").matches)requestAnimationFrame(tramLoop);
+
+</script>
+</body>
+</html>
