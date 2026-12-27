@@ -126,21 +126,24 @@ function vehicle(x,y,l){
  ctx.restore();
 }
 const frogSprite=[
-"   GG GG   ",
-"  GWWGWWG  ",
-"  GKWGKWG  ",
-" GGgggggGG ",
-" GggYgYggG ",
-"gGggYYYggGg",
-"ggGggYggGgg",
-"   GgggG   ",
-"  GG   GG  ",
-" GG     GG "
+"    GG   GG    ",
+"   GWWG GWWG   ",
+"   GWKG GKWG   ",
+"   GgggggggG   ",
+"  GGgggggggGG  ",
+" GggGggYggGggG ",
+"gggGggYYYggGggg",
+"ggGGggYYYggGGgg",
+"   GgggggggG   ",
+"  GGgggggggGG  ",
+" GGGG     GGGG ",
+"GGG         GGG",
+"GG           GG"
 ];
 const frogPalette={G:"#245928",g:"#7ccb42",Y:"#c9ed6c",W:"#faf8da",K:"#162530"};
 function frog(x,y,face="up",shadow=true){
  x=Math.round(x);y=Math.round(y);if(shadow)rect(x-6,y+5,12,2,"#1b372d");ctx.save();ctx.translate(x,y);ctx.rotate(({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2})[face]||0);
- for(let j=0;j<frogSprite.length;j++)for(let i=0;i<frogSprite[j].length;i++){let c=frogPalette[frogSprite[j][i]];if(c)rect(i-5,j-5,1,1,c)}ctx.restore();
+ for(let j=0;j<frogSprite.length;j++)for(let i=0;i<frogSprite[j].length;i++){let c=frogPalette[frogSprite[j][i]];if(c)rect(i-7,j-6,1,1,c)}ctx.restore();
 }
 function pad(x,saved){
  let y=10;rect(x-15,0,30,18,"#133d57");rect(x-10,y-7,20,14,"#184e37");rect(x-12,y-4,24,8,"#358842");rect(x-8,y-7,16,14,"#5da840");rect(x-10,y-4,20,8,"#73bb4a");
@@ -181,7 +184,7 @@ function ui(){
  if(h!==lastHUD){hud.innerHTML=h;lastHUD=h;canvas.setAttribute("aria-label","Frog crossing: "+homes+" of 5 homes, "+game.lives+" lives.")}
  let msg,icon="▶",label="Start game";
  if(game.mode==="ready")msg="Cross the road, ride the logs, and fill all five homes.<br>Arrow keys / WASD, swipe, or tap the controls.";
- else if(game.mode==="playing"){icon="Ⅱ";label="Pause game";msg=(game.result?game.result+" &nbsp; ":"")+"Reach an empty lily pad. Hop with arrows or swipe.";}
+ else if(game.mode==="playing"){icon="||";label="Pause game";msg=(game.result?game.result+" &nbsp; ":"")+"Reach an empty lily pad. Hop with arrows or swipe.";}
  else if(game.mode==="paused"){msg="Paused. Tap the centre button or press Space to resume.";label="Resume game";}
  else{icon="↻";label="Play again";msg=game.mode==="won"?"You won! All five frogs made it home.":"Out of lives. Ready for another crossing?";}
  if(msg!==lastInstruction){instructions.innerHTML=msg;lastInstruction=msg}
