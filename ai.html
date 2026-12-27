@@ -4,214 +4,228 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Fractal Maze</title>
+<title>ASCII 3D Flight</title>
 <style>
-:root{color-scheme:dark;--bg:#060a0d;--ink:#d7e3dd}
+:root{color-scheme:dark;--bg:#060a0e;--ink:#d7e7e4}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
-main{width:100%;max-width:1000px;margin:0 auto;padding:18px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:14px}
-#instructions{max-width:78ch;margin:0;text-align:center;color:#a6b0af;font-size:12px;line-height:1.55}
-#instructions b{color:#dcf7ed;font-weight:600}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+main{width:100%;max-width:1180px;margin:0 auto;padding:16px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#instructions{max-width:80ch;margin:0;text-align:center;color:#a8b8ba;font-size:12px;line-height:1.55;min-height:2em}
+#instructions b{color:#e1fff1;font-weight:600}
 #stage{width:100%;display:flex;justify-content:center;overflow:hidden;touch-action:none}
-#board{display:block;width:max-content;white-space:pre;margin:0;padding:0;user-select:none;outline:none;font-size:12px;line-height:1.16;font-variant-ligatures:none;font-family:inherit;letter-spacing:0;font-weight:400;color:#64717a}
-#board .w0{color:#586872} #board .w1{color:#768d91} #board .w2{color:#84809d} #board .w3{color:#404960}
-#board .trail{color:#426d67} #board .player{color:#d5ffe8;font-weight:700;text-shadow:0 0 9px #88ffc0}
-#board .key{color:#ffe28c;font-weight:700;text-shadow:0 0 8px #fbc343}
-#board .gate{color:#e78668;font-weight:700} #board .open{color:#64bdad} #board .locked{color:#8e9b9d} #board .exit{color:#d6ff97;font-weight:700;text-shadow:0 0 10px #d6ff97}
-#board.zoom{animation:zoom .32s ease-out} @keyframes zoom{0%{opacity:.15;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
-#touch{display:none;grid-template-columns:repeat(5,44px);gap:8px;touch-action:none}
-#touch button{width:44px;height:40px;padding:0;border:1px solid #53656c;background:#11181c;color:#d9ebe4;font:700 19px/1 ui-monospace,monospace;touch-action:none;user-select:none;border-radius:4px}
-#touch button:active{background:#bcddd4;color:#071014}
-@media (pointer:coarse){#touch{display:grid}main{padding-top:12px;gap:9px}}
-@media(prefers-reduced-motion:reduce){#board.zoom{animation:none}}
+#screen{display:block;width:max-content;white-space:pre;margin:0;padding:0;outline:none;user-select:none;line-height:1.16;font-variant-ligatures:none;font-family:inherit;letter-spacing:0;font-weight:400;color:#aec4c9}
+.star{color:#334550}.far{color:#344750}.edge{color:#5d7d87}.farwall{color:#45646c}.wall{color:#9cbcc0}.dimgap{color:#427d72}.gap{color:#b4ffbc;font-weight:600;text-shadow:0 0 6px #9dfdbb66}.ship{color:#e6eeff;font-weight:700;text-shadow:0 0 9px #bbcaff}.safe{color:#b7ffc4;font-weight:700;text-shadow:0 0 10px #9afca7}.warn{color:#ff806d;font-weight:700}
+#touch{display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,43px);gap:5px;touch-action:none}
+#touch button{width:56px;height:43px;padding:0;border:1px solid #52646d;background:#10181c;color:#daeae4;font:700 19px/1 ui-monospace,monospace;touch-action:none;user-select:none;border-radius:4px}
+#touch button:active,#touch button.held{background:#d6f5e1;color:#07141a}
+[data-steer=up]{grid-column:2;grid-row:1}[data-steer=left]{grid-column:1;grid-row:2}[data-steer=right]{grid-column:3;grid-row:2}[data-steer=down]{grid-column:2;grid-row:3}#touchAction{grid-column:2;grid-row:2;font-size:15px!important}
+@media (pointer:coarse){#touch{display:grid}main{padding-top:10px;gap:7px}#instructions{font-size:11px}}
 </style>
 </head>
 <body>
 <main>
-<p id="instructions">Arrows / WASD move along corridors. Space swaps X and : gates. Collect * and enter O. R restarts.</p>
-<div id="stage"><pre id="board" tabindex="0" role="application" aria-label="Mandelbrot fractal maze">-------------------------------------------------------------
--   - -   : : -     -   -   X     :       - -   -   X   -   -
--:--- - --- --- -X--- ---:- --- -====:=:===:- --- - ----- -:-
-- X         :   -         -       =   =   =   - : -     : X -
---- - - - -X- - --- --- - ===X= ===:=%# % =X= ==--- - --- ---
--     -   - - - -   - =     =     =     %   = : X   X - - X -
--X- - -:- --- ---X=== === =X=== === ##### %====:=== --- - ---
-- - - - -   -   :   =   =   =     % #####     = = :   - - X -
----:--- - -== ======= = = ==% ##%###########%%#%# = = = --- -
-- -   -   X X               %*##################% =     - : -
-- - --- ========#======== %:####################% %==== ---:-
--   =           :    *%   % #####################   =       -
-- = = = =======:%%############################### === = -----
--   =   = =     #################################     X X - -
-==# #:# # # ### ###############################%% = = ==--- -
--       =   % % ################################# = = =   - -
-- = ======= = =%%%###############################:= ====- - -
--   = =   :   = %     %     #####################   X =     -
-- - - - === = = #== ===:=%%%####################%%%== = - - -
-- -   - -   = = =   =   =     ##################% =         -
---- ---:- -== = = = = = === % ##%###########%%#%#X===== - - -
-- - -   - - -   = = = = =   =   X  o#####   = =   = = - -   -
--:-:- --- - ------= === =:=== =====X#####:% = = = =X- --- - -
--   -   -   - : -         = = = =   %   X =   =   :       - -
-- - - -:- ----- - -:- - -== = = = = =%#%% === = --- -X- - - -
-- -   -   : -   X - -       - =   = =@  =       -   - - X - -
-- - --- -:- --- - --- ----- ---:-====== === ---X- - - -:--- -
-- :     X             -         X   -       -     : -   :   -
--------------------------------------------------------------</pre></div>
+<p id="instructions">Align @ with the green opening. Arrows / WASD steer. Space starts or pauses. Three hits end the run. R restarts.</p>
+<div id="stage"><pre id="screen" role="application" tabindex="0" aria-label="Three-dimensional ASCII flight game">                                                                                     
+                                                                  .                 .
+                    .                                                                
+                                                                                     
+                                                                                     
+          +---------------------------------------------------------------+          
+          |                      +                                    +   |          
+          |                                                               |          
+          |                                                               |          
+          |         +-------------------------------------------+         |          
+    +     |         |                   +                       |         |          
+          |         |  .  +-------------------------------+.    | .       |    .     
+          |         |     | +---------------------------+ |     |         |          
+          |         |     | |:..:.::.::.:..:..:.::.:..:.| |     |         |          
+          |         |     | |.::....:..:.::.......:.::.:| |     |         |          
+          |         |     | |........+---------+::.:....| |     |         |          
+    .     |         |     |.|:..:.::.|..|......|::.:..:.| |     |         |          
+          |         |     | |.::....:|--+.@....|....::.:| |     |         |          
+          |         |     | |.::.:..:|.........|..:.::.:| |     |         |          
+          |         |     | |...:.::.+---------+::.:....| |     |         |          
+          |         |     | |:.......::.:..:....::.:..:.| |     |         |          
+          |         |     | |.::....:..:............::.:| |     |         |          
+          |         |     | +---------------------------+ |     |         |          
+          |         |     +-------------------------------+     |         |          
+          |         |                                 +         |         |          
+          |         +-------------------------------------------+         |          
+   .      |           .                  .                                |          
+          |         .                                                     |          
+        . |                                                              .|          
+          +---------------------------------------------------------------+          
+                                          .                                 .        
+       .           .                                          .     .                
+                                                                                     
+                                                                     +               
+                                                                                     </pre></div>
 <div id="touch" aria-label="Touch controls">
-<button data-action="up" aria-label="Move up">^</button><button data-action="left" aria-label="Move left">&lt;</button><button data-action="phase" aria-label="Shift phase">X</button><button data-action="right" aria-label="Move right">&gt;</button><button data-action="down" aria-label="Move down">v</button>
+<button data-steer="up" aria-label="Steer up">^</button><button data-steer="left" aria-label="Steer left">&lt;</button><button id="touchAction" aria-label="Start, pause or restart">&gt;</button><button data-steer="right" aria-label="Steer right">&gt;</button><button data-steer="down" aria-label="Steer down">v</button>
 </div>
-<noscript><p>Enable JavaScript to play the maze.</p></noscript>
+<noscript><p>Enable JavaScript to play.</p></noscript>
 </main>
 <script>
 "use strict";
 
-const W=61,H=29,COUNT=W*H,LEVELS=[
- {x:-.55,y:0,width:3.1,iterations:90,keys:2},
- {x:-.91,y:.26,width:.48,iterations:120,keys:3},
- {x:-.767,y:.153,width:.09,iterations:170,keys:3},
- {x:-.743643887037151,y:.131825904205330,width:.009,iterations:240,keys:3}
-];
-const p=(x,y)=>x+y*W;
-const xy=i=>[i%W,Math.floor(i/W)];
-function seeded(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function escape(x,y,s){
- let a=s.x+(x-(W-1)/2)*s.width/W,b=s.y+(y-(H-1)/2)*s.width/W*2;
- let u=0,v=0,uu=0,vv=0,k=0;while(uu+vv<16&&k<s.iterations){v=2*u*v+b;u=uu-vv+a;uu=u*u;vv=v*v;k++}
- return k===s.iterations?Infinity:k+1-Math.log2(Math.log(Math.hypot(u,v)));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=n=>{let s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const DX=3.85,DY=2.8;
+function gate(n){
+ const pattern=[[0,0],[-1.85,-.95],[1.75,.95],[1.65,-1.05],[-1.8,.9],[0,-1.25],[0,1.25]];
+ let center=n<pattern.length?pattern[n]:[2.05*Math.sin(n*2.091),1.25*Math.sin(n*1.319+.7)];
+ const shrink=Math.min(.29,n*.009),hw=1.38-shrink,hh=1.17-shrink*.75;
+ const holes=[{x:center[0],y:center[1],hw,hh}];
+ if(n>4&&n%4===0){holes.push({x:-center[0],y:-center[1],hw:hw*.82,hh:hh*.82})}
+ return {n,z:13+n*9.5,holes};
 }
-function flood(start,neighbors){
- let d=new Map([[start,0]]),queue=[start];for(let q=0;q<queue.length;q++){let v=queue[q];for(let n of neighbors(v)){if(!d.has(n)){d.set(n,d.get(v)+1);queue.push(n)}}}return d;
-}
-function makeLevel(index){
- const spec=LEVELS[index],rand=seeded(83521+index*19679);
- let field=Array.from({length:COUNT},(_,i)=>escape(i%W,Math.floor(i/W),spec));
- let eligible=new Set();for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2)if(Number.isFinite(field[p(x,y)]))eligible.add(p(x,y));
- const adj=(i,set)=>{let [x,y]=xy(i),out=[];for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy;if(a>0&&a<W-1&&b>0&&b<H-1&&set.has(p(a,b)))out.push(p(a,b))}return out};
- let largest=[];const remaining=new Set(eligible);while(remaining.size){let first=remaining.values().next().value,component=[...flood(first,i=>adj(i,eligible)).keys()];for(let n of component)remaining.delete(n);if(component.length>largest.length)largest=component}
- const nodes=new Set(largest),parents=new Map(largest.map(i=>[i,i]));
- function root(i){while(parents.get(i)!==i){parents.set(i,parents.get(parents.get(i)));i=parents.get(i)}return i}
- let edges=[];for(let i of nodes)for(let j of adj(i,nodes))if(i<j){
-  let a=Math.log1p(field[i]),b=Math.log1p(field[j]);edges.push({a:i,b:j,mid:(i+j)/2,weight:Math.abs(a-b)*.5+rand()});
+function newRun(){return{x:0,y:0,z:0,vx:0,vy:0,gate:0,score:0,shields:3,hitFlash:0,clearFlash:0,elapsed:0,mode:"ready"}}
+function inside(g,x,y,r=.11){return g.holes.some(q=>Math.abs(x-q.x)<=q.hw-r&&Math.abs(y-q.y)<=q.hh-r)}
+function step(s,dt,ix,iy){
+ if(s.mode!=="running")return;
+ // Inertia provides smooth steering while the world advances in real 3-D.
+ dt=clamp(dt,0,.06);const len=Math.hypot(ix,iy)||1,speed=4.4;
+ const v=1-Math.exp(-dt*12);s.vx+=(ix/len*speed-s.vx)*v;s.vy+=(iy/len*speed-s.vy)*v;
+ s.x=clamp(s.x+s.vx*dt,-DX+.22,DX-.22);s.y=clamp(s.y+s.vy*dt,-DY+.22,DY-.22);
+ const cruise=Math.min(7.7,3.8+s.gate*.105);
+ s.z+=dt*cruise;s.elapsed+=dt;s.hitFlash=Math.max(0,s.hitFlash-dt);s.clearFlash=Math.max(0,s.clearFlash-dt);
+ const g=gate(s.gate);
+ if(s.z>=g.z-.20){
+  if(inside(g,s.x,s.y)){s.score++;s.clearFlash=.35;}
+  else{s.shields--;s.hitFlash=.65;if(s.shields===0){s.mode="dead";return}}
+  s.gate++;
  }
- edges.sort((a,b)=>a.weight-b.weight);
- const kind=new Uint8Array(COUNT); // 0 wall, 1 open, 2 gate phase 0, 3 gate phase 1
- for(let n of nodes)kind[n]=1;
- const graph=new Map(largest.map(i=>[i,[]]));const gateList=[];
- function connect(e){
-  graph.get(e.a).push(e.b);graph.get(e.b).push(e.a);
-  const gate=rand() < .18+index*.045;kind[e.mid]=gate?2+(rand()<.5?0:1):1;if(gate)gateList.push(e.mid);
+}
+function render(s,w,h){
+ const cells=new Array(w*h).fill(" "),colors=new Array(w*h).fill(""),depth=new Float32Array(w*h).fill(Infinity);
+ const cx=(w-1)/2,cy=(h-1)/2,F=h*.72;
+ function put(i,j,c,k,d){i=Math.round(i);j=Math.round(j);if(i<0||i>=w||j<0||j>=h)return;const q=i+j*w;if(d<=depth[q]){depth[q]=d;cells[q]=c;colors[q]=k}}
+ function proj(x,y,z){return[cx+2*F*(x-s.x)/z,cy+F*(y-s.y)/z]}
+ // Distant stars and a moving wire-frame tunnel establish genuine depth.
+ for(let i=0;i<36;i++){let x=Math.floor(hash(i*7+1)*w),y=Math.floor(hash(i*7+2)*h);put(x,y,hash(i*9)>.88?"+":".","star",999)}
+ const start=Math.floor(s.z/3)*3;
+ const rings=[];
+ for(let n=0;n<12;n++){const z=start+n*3-s.z;if(z<.65)continue;rings.push(z)}
+ for(let z of rings){
+  const a=proj(-DX,-DY,z),b=proj(DX,DY,z);const color=z<5?"edge":"far";
+  for(let i=Math.max(0,Math.ceil(a[0]));i<=Math.min(w-1,Math.floor(b[0]));i++){put(i,a[1],"-",color,z);put(i,b[1],"-",color,z)}
+  for(let j=Math.max(0,Math.ceil(a[1]));j<=Math.min(h-1,Math.floor(b[1]));j++){put(a[0],j,"|",color,z);put(b[0],j,"|",color,z)}
+  for(let x of [a[0],b[0]])for(let y of [a[1],b[1]])put(x,y,"+",color,z);
  }
- for(let e of edges){let a=root(e.a),b=root(e.b);if(a!==b){parents.set(a,b);connect(e)}else if(rand()<.15)connect(e)}
- const neighbors=i=>graph.get(i)||[];
- function farthest(d,avoid){let result=null,score=-1;for(let [n,v] of d)if(!avoid.has(n)&&v>score){score=v;result=n}return result}
- let start=farthest(flood(largest[0],neighbors),new Set()),ds=flood(start,neighbors),goal=farthest(ds,new Set([start]));
- const reserved=new Set([start,goal]),distances=[ds,flood(goal,neighbors)],keys=[];
- for(let k=0;k<spec.keys;k++){
-  let best=-Infinity,cell=null;for(let n of nodes){if(reserved.has(n))continue;
-   let sep=Math.min(...distances.map(d=>d.get(n)||0));
-   let score=sep+(neighbors(n).length===1?4:0)+rand()*2;
-   if(score>best){best=score;cell=n}
-  }keys.push(cell);reserved.add(cell);distances.push(flood(cell,neighbors));
+ const current=gate(s.gate),nearestZ=current.z-s.z;
+ // Gates are solids in the world. The front and rear surfaces are sampled by
+ // intersecting each character's camera ray with the gate's depth plane.
+ for(let n=s.gate+4;n>=s.gate;n--){
+  const g=gate(n),dist=g.z-s.z;
+  if(dist<.09||dist>55)continue;
+  const near=n===s.gate,aimed=inside(g,s.x,s.y);
+  for(let side of [.55,0]){
+   const z=dist+side,tl=proj(-DX,-DY,z),br=proj(DX,DY,z),wxPer=z/(2*F),wyPer=z/F;
+   const xmin=clamp(Math.ceil(tl[0]),0,w-1),xmax=clamp(Math.floor(br[0]),0,w-1),ymin=clamp(Math.ceil(tl[1]),0,h-1),ymax=clamp(Math.floor(br[1]),0,h-1);
+   for(let j=ymin;j<=ymax;j++)for(let i=xmin;i<=xmax;i++){
+    const x=s.x+(i-cx)*wxPer,y=s.y+(j-cy)*wyPer;
+    if(Math.abs(x)>DX||Math.abs(y)>DY)continue;
+    let opening=null;
+    for(let o of g.holes)if(Math.abs(x-o.x)<o.hw&&Math.abs(y-o.y)<o.hh){opening=o;break}
+    if(opening){
+     const xedge=opening.hw-Math.abs(x-opening.x)<wxPer*1.15,yedge=opening.hh-Math.abs(y-opening.y)<wyPer*1.05;
+     if(side===0&&(xedge||yedge))put(i,j,xedge&&yedge?"+":xedge?"|":"-",near?"gap":"dimgap",z);
+     continue;
+    }
+    const edgeX=DX-Math.abs(x)<wxPer*1.1,edgeY=DY-Math.abs(y)<wyPer*1.05;
+    let ch=edgeX&&edgeY?"+":edgeX?"|":edgeY?"-":null;
+    if(!ch){
+     let a=Math.floor((x+DX)*2.8),b=Math.floor((y+DY)*2.8);
+     // Fractal-looking perforations are decorative; only outlined holes are safe.
+     const detail=(a%3===1&&b%3===1)||((Math.floor(a/3)%3===1)&&(Math.floor(b/3)%3===1));
+     ch=detail?".":z>19?".":z>10?(a+b)%2?":":".":z>5?(a+b)%2?"-":":":(a+b)%2?"#":"=";
+     if(side>0)ch=":";
+    }
+    put(i,j,ch,near?(dist<3.2&&!aimed?"warn":"wall"):"farwall",z);
+   }
+  }
+  if(near){
+   // A luminous target at the centre of each aperture helps align the ship.
+   for(let o of g.holes){let a=proj(o.x,o.y,dist);if(a[0]>=1&&a[0]<w-1&&a[1]>=1&&a[1]<h-1)put(a[0],a[1],"o","gap",dist-.02)}
+  }
  }
- return {field,kind,start,goal,keys,gateList,nodes:largest.length,diameter:ds.get(goal),phase:0,player:start,trail:new Set([start]),remaining:new Set(keys),complete:false};
+ if(nearestZ>.15){
+  const best=current.holes.map(o=>({o,d:Math.hypot(o.x-s.x,o.y-s.y)})).sort((a,b)=>a.d-b.d)[0].o;
+  const a=proj(best.x,best.y,nearestZ);
+  if(a[0]<1||a[0]>w-2||a[1]<1||a[1]>h-2){
+   const dx=a[0]-cx,dy=a[1]-cy,sc=Math.min((cx-1)/Math.max(.01,Math.abs(dx)),(cy-1)/Math.max(.01,Math.abs(dy)));
+   put(cx+dx*sc,cy+dy*sc,Math.abs(dx/(cx||1))>Math.abs(dy/(cy||1))?(dx>0?">":"<"):(dy>0?"v":"^"),"gap",0);
+  }
+ }
+ // The ship is a fixed first-person reticle; its color reports alignment.
+ put(cx,cy,"@",s.hitFlash>0?"warn":inside(current,s.x,s.y)?"safe":"ship",-1);
+ return {cells,colors,w,h};
 }
-function passable(level,i,phase){return level.kind[i]===1||level.kind[i]===phase+2}
-function glyph(level,i){
- if(i===level.player)return "@";
- if(level.remaining.has(i))return "*";
- if(i===level.goal)return level.remaining.size?"o":"O";
- let kind=level.kind[i];
- if(kind===1)return level.trail.has(i)?".":" ";
- if(kind>=2)return kind===level.phase+2?":":"X";
- let f=level.field[i];
- if(!Number.isFinite(f))return "#";
- const [x,y]=xy(i);return x%2===0?(y%2===0?"+":"|"):(y%2===0?"-":"%");
-}
-function mapText(level){let rows=[];for(let y=0;y<H;y++){let row="";for(let x=0;x<W;x++)row+=glyph(level,p(x,y));rows.push(row)}return rows.join("\n")}
+function mapText(r){let lines=[];for(let j=0;j<r.h;j++)lines.push(r.cells.slice(j*r.w,(j+1)*r.w).join(""));return lines.join("\n")}
 
-
-function moveTile(l,dx,dy){
- const [x,y]=xy(l.player),a=x+dx,b=y+dy;if(a<1||a>=W-1||b<1||b>=H-1)return false;
- const i=p(a,b);
- if(!passable(l,i,l.phase))return false;
- l.player=i;l.trail.add(i);l.remaining.delete(i);
- if(i===l.goal&&!l.remaining.size)l.complete=true;
- return true;
-}
-function togglePhase(l){if(l.kind[l.player]!==1)return false;l.phase^=1;return true}
-
-const board=document.getElementById("board"),stage=document.getElementById("stage"),instructions=document.getElementById("instructions");
-let depth=0,level=makeLevel(depth),won=false;
-const storageKey="mandelbrot-maze-v1";
-function save(){
- try{localStorage.setItem(storageKey,JSON.stringify({depth,player:level.player,phase:level.phase,remaining:[...level.remaining],trail:[...level.trail],won}));}catch(_){}
-}
-function restore(){
- try{const data=JSON.parse(localStorage.getItem(storageKey)||"null");if(!data||!Number.isInteger(data.depth)||data.depth<0||data.depth>=LEVELS.length)return;
-  const candidate=makeLevel(data.depth);if(![0,1].includes(data.phase)||!Number.isInteger(data.player)||!passable(candidate,data.player,data.phase)||!Array.isArray(data.remaining)||!Array.isArray(data.trail))return;
-  if(data.remaining.some(x=>!candidate.keys.includes(x)))return;
-  candidate.player=data.player;candidate.phase=data.phase;candidate.remaining=new Set(data.remaining);candidate.trail=new Set(data.trail.filter(x=>Number.isInteger(x)&&x>=0&&x<COUNT&&candidate.kind[x]));candidate.trail.add(candidate.player);
-  depth=data.depth;level=candidate;won=Boolean(data.won&&depth===LEVELS.length-1&&!level.remaining.size&&level.player===level.goal);
- }catch(_){}
-}
-const classes={"@":"player","*":"key","X":"gate",":":"open","o":"locked","O":"exit",".":"trail","-":"w1","|":"w1","+":"w1","=":"w1","%":"w2","#":"w3"," ":""};
+const screenEl=document.getElementById("screen"),stage=document.getElementById("stage"),instructions=document.getElementById("instructions"),touchAction=document.getElementById("touchAction");
+const coarse=matchMedia("(pointer:coarse)");
+let state=newRun(),best=0,w=85,h=35,keys=new Set(),pointers=new Map(),lastTime=performance.now(),lastDraw=0,lastText="";
+try{best=Math.max(0,Number(localStorage.getItem("ascii-flight-best"))||0)}catch(_){}
+const dirs={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
+const touchDirs={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+function escapeHTML(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function draw(){
- let out=[];
- for(let y=0;y<H;y++){let row="",last=null,run="";for(let x=0;x<W;x++){let c=glyph(level,p(x,y)),klass=classes[c];if(last!==klass){if(run)row+=(last?"<span class='"+last+"'>"+run+"</span>":run);last=klass;run=""}run+=c;}if(run)row+=(last?"<span class='"+last+"'>"+run+"</span>":run);out.push(row)}
- board.innerHTML=out.join("\n");
- if(won){instructions.innerHTML="<b>All "+LEVELS.length+" depths cleared.</b> "+(matchMedia("(pointer:coarse)").matches?"Tap X to restart.":"Press R to restart.");board.setAttribute("aria-label","Maze completed. Press R to restart.");}
- else{
-  const touch=matchMedia("(pointer:coarse)").matches;
-  instructions.innerHTML="<b>"+(depth+1)+"/"+LEVELS.length+"</b> &nbsp; Move <b>@</b>: "+(touch?"hold arrows; X swaps gates.":"arrows/WASD glide; Shift steps; Space swaps blocked X and open :.")+" &nbsp; "+(level.remaining.size?"Collect "+level.remaining.size+" <b>*</b>, then enter <b>O</b>.":"Enter the unlocked <b>O</b> to zoom.")+" &nbsp; "+(touch?"Double-tap here to restart.":"R restarts.");
-  board.setAttribute("aria-label","Depth "+(depth+1)+" of "+LEVELS.length+", "+level.remaining.size+" fragments left. Player at "+xy(level.player).join(", ")+".");
- }
+ const r=render(state,w,h);let rows=[];
+ for(let y=0;y<h;y++){let row="",last="",str="";for(let x=0;x<w;x++){let q=y*w+x,c=r.colors[q];if(c!==last){if(str)row+=(last?"<span class='"+last+"'>"+escapeHTML(str)+"</span>":escapeHTML(str));last=c;str=""}str+=r.cells[q]}if(str)row+=(last?"<span class='"+last+"'>"+escapeHTML(str)+"</span>":escapeHTML(str));rows.push(row)}
+ screenEl.innerHTML=rows.join("\n");
+}
+function updateText(){
+ let msg="",action=">",status="Gates/best <b>"+String(state.score).padStart(3,"0")+"</b> / "+String(best).padStart(3,"0")+" &nbsp; <b>"+("+".repeat(state.shields)+"-".repeat(3-state.shields))+"</b> &nbsp; ";
+ if(state.mode==="ready")msg=status+"Align <b>@</b> with a green opening. "+(coarse.matches?"Hold arrows to steer; tap the centre to start.":"Arrows/WASD steer; Space to start.")+" Three hits end the run.";
+ else if(state.mode==="running"){action="||";msg=status+"Stay inside the green openings. "+(coarse.matches?"Hold arrows to steer; centre pauses.":"Arrows/WASD steer; Space pauses; R restarts.")}
+ else if(state.mode==="paused"){msg=status+(coarse.matches?"Tap centre to resume.":"Press Space to resume; R restarts.")}
+ else {action="R";msg=status+"Run ended. "+(coarse.matches?"Tap centre to retry.":"Press Space or Enter to retry.")}
+ if(msg!==lastText){instructions.innerHTML=msg;touchAction.textContent=action;touchAction.setAttribute("aria-label",state.mode==="running"?"Pause":state.mode==="paused"?"Resume":state.mode==="dead"?"Retry":"Start");screenEl.setAttribute("aria-label","Flight: "+state.mode+", "+state.score+" gates cleared, "+state.shields+" shields.");lastText=msg;}
+}
+function drawBest(){
+ if(state.score>best){best=state.score;try{localStorage.setItem("ascii-flight-best",String(best))}catch(_){}}
 }
 function resize(){
- let coarse=matchMedia("(pointer:coarse)").matches,space=Math.max(150,innerHeight-(coarse?125:85));
- board.style.fontSize=Math.max(4,Math.min(23,(stage.clientWidth-2)/(W*.605),space/(H*1.16)))+"px";
+ let width=stage.clientWidth;w=width<530?59:width<850?77:97;h=width<530?29:width<850?35:41;
+ const avail=Math.max(110,innerHeight-(coarse.matches?210:90));
+ screenEl.style.fontSize=Math.max(4,Math.min(18,(width-2)/(w*.605),avail/(h*1.16)))+"px";draw();updateText();
 }
-function nextLevel(){
- if(depth===LEVELS.length-1){won=true;draw();save();return}
- depth++;level=makeLevel(depth);board.classList.remove("zoom");void board.offsetWidth;board.classList.add("zoom");draw();save();
+function reset(running=false){state=newRun();state.mode=running?"running":"ready";keys.clear();pointers.clear();for(let button of document.querySelectorAll(".held"))button.classList.remove("held");updateText();draw()}
+function toggle(){
+ if(state.mode==="ready"||state.mode==="dead"){reset(true)}
+ else if(state.mode==="running"){state.mode="paused";keys.clear();pointers.clear();for(let b of document.querySelectorAll(".held"))b.classList.remove("held");updateText()}
+ else{state.mode="running";updateText()}
 }
-function move(dx,dy,single){
- if(won)return;
- const before=level.remaining.size;
- if(!moveTile(level,dx,dy))return;
- for(let n=0;!single&&!level.complete&&level.remaining.size===before&&n<W;n++){
-  let [x,y]=xy(level.player);
-  if(level.player===level.goal)break;
-  // Stop at junctions, including passages blocked by a phase gate.
-  let a=p(x+dy,y+dx),b=p(x-dy,y-dx);
-  if(level.kind[a]||level.kind[b])break;
-  if(!moveTile(level,dx,dy))break;
- }
- if(level.complete){nextLevel();return}
- draw();save();
-}
-function flip(){
- if(!won&&togglePhase(level)){draw();save()}
-}
-function restart(){depth=0;level=makeLevel(0);won=false;draw();save()}
-const directions={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 document.addEventListener("keydown",event=>{
- if(event.metaKey||event.ctrlKey||event.altKey)return;
+ if(event.ctrlKey||event.metaKey||event.altKey)return;
  const key=event.key.length===1?event.key.toLowerCase():event.key;
- if(directions[key]){event.preventDefault();move(...directions[key],event.shiftKey);}
- else if(key===" "||key==="z"){event.preventDefault();if(!event.repeat)flip()}
- else if(key==="r"){event.preventDefault();if(!event.repeat)restart()}
+ if(dirs[key]){event.preventDefault();if(state.mode==="ready")toggle();keys.add(key);}
+ else if(key===" "||key==="Enter"||key==="p"){event.preventDefault();if(!event.repeat)toggle()}
+ else if(key==="r"){event.preventDefault();if(!event.repeat)reset(true)}
 });
-const touchDirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};let delay=0,repeat=0;
-function clearHold(){clearTimeout(delay);clearInterval(repeat)}
-for(const button of document.querySelectorAll("[data-action]")){
- button.addEventListener("pointerdown",e=>{e.preventDefault();clearHold();const action=button.dataset.action;if(action==="phase"){if(won)restart();else flip();return}const dir=touchDirs[action];button.setPointerCapture(e.pointerId);move(...dir,false);delay=setTimeout(()=>{repeat=setInterval(()=>move(...dir,false),120)},290)});
- button.addEventListener("pointerup",clearHold);button.addEventListener("pointercancel",clearHold);button.addEventListener("lostpointercapture",clearHold);
- button.addEventListener("click",e=>{if(e.detail!==0)return;const action=button.dataset.action;if(action==="phase"){if(won)restart();else flip()}else move(...touchDirs[action],false)});
+document.addEventListener("keyup",e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
+for(let button of document.querySelectorAll("[data-steer]")){
+ button.addEventListener("pointerdown",e=>{e.preventDefault();if(state.mode==="ready")toggle();pointers.set(e.pointerId,button.dataset.steer);button.setPointerCapture(e.pointerId);button.classList.add("held")});
+ const end=e=>{pointers.delete(e.pointerId);if(![...pointers.values()].includes(button.dataset.steer))button.classList.remove("held")};
+ button.addEventListener("pointerup",end);button.addEventListener("pointercancel",end);button.addEventListener("lostpointercapture",end);
 }
-instructions.addEventListener("dblclick",()=>{if(matchMedia("(pointer:coarse)").matches)restart()});
-window.addEventListener("resize",resize);window.addEventListener("blur",clearHold);
-restore();resize();draw();
+touchAction.addEventListener("click",toggle);
+const autoPause=()=>{keys.clear();pointers.clear();for(let b of document.querySelectorAll(".held"))b.classList.remove("held");if(state.mode==="running"){state.mode="paused";updateText()}};
+window.addEventListener("blur",autoPause);document.addEventListener("visibilitychange",()=>{if(document.hidden)autoPause()});
+window.addEventListener("resize",resize);
+function loop(now){
+ let dt=Math.min(.06,(now-lastTime)/1000);lastTime=now;
+ if(state.mode==="running"){
+  let ix=0,iy=0;
+  for(let key of keys){let d=dirs[key];if(d){ix+=d[0];iy+=d[1]}}
+  for(let action of pointers.values()){let d=touchDirs[action];if(d){ix+=d[0];iy+=d[1]}}
+  step(state,dt,clamp(ix,-1,1),clamp(iy,-1,1));drawBest();
+  if(now-lastDraw>=45||state.mode==="dead"){draw();updateText();lastDraw=now}
+ }
+ requestAnimationFrame(loop);
+}
+resize();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
