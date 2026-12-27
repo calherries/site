@@ -4,247 +4,214 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>ASCII Universe | José</title>
+<title>Fractal Maze</title>
 <style>
-:root{color-scheme:dark;--ink:#dadad3;--dim:#777976;--line:#333633;--paper:#090b0b}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
-main{width:min(1160px,100%);margin:0 auto;padding:24px clamp(12px,4vw,36px) 25px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(20px,3vw,32px);font-weight:500;letter-spacing:-.045em;line-height:1.15;margin:7px 0}
-.kicker,.status,.caption{color:var(--dim);font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin:0}
-header>a{white-space:nowrap;margin-top:3px;color:var(--dim)}
-.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0 0}
-#sceneNumber{color:#bcc9bd}.stage{position:relative;width:100%;margin:12px 0 14px;min-height:180px;overflow:hidden;border-top:1px solid #252825;border-bottom:1px solid #252825}
-pre{margin:0;padding:0;white-space:pre;display:block;font:10px/1.17 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-variant-ligatures:none;font-weight:400;letter-spacing:0;color:#d4dfd1;text-shadow:0 0 5px #bac9b322;user-select:none;overflow:hidden}
-.controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:10px}
-.buttons{display:flex;gap:5px;flex-wrap:wrap}button{font:inherit;font-size:12px;padding:8px 11px;background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:0;cursor:pointer}
-button:hover,button:focus-visible{color:var(--ink);border-color:#9caa98;outline:1px solid #9caa98;outline-offset:2px}
-button[aria-pressed=true]{color:var(--ink);border-color:#858e85}
-.copy{display:flex;justify-content:space-between;gap:20px;margin-top:19px;border-top:1px solid var(--line);padding-top:12px;color:var(--dim);font-size:11px}
-#caption{margin:0;max-width:62ch}.copy a{white-space:nowrap}
-@media(max-width:600px){main{padding-top:16px}.control{gap:4px}button{padding:7px 8px;font-size:11px}.copy{flex-direction:column;gap:5px}}
+:root{color-scheme:dark;--bg:#060a0d;--ink:#d7e3dd}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+main{width:100%;max-width:1000px;margin:0 auto;padding:18px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#instructions{max-width:78ch;margin:0;text-align:center;color:#a6b0af;font-size:12px;line-height:1.55}
+#instructions b{color:#dcf7ed;font-weight:600}
+#stage{width:100%;display:flex;justify-content:center;overflow:hidden;touch-action:none}
+#board{display:block;width:max-content;white-space:pre;margin:0;padding:0;user-select:none;outline:none;font-size:12px;line-height:1.16;font-variant-ligatures:none;font-family:inherit;letter-spacing:0;font-weight:400;color:#64717a}
+#board .w0{color:#586872} #board .w1{color:#768d91} #board .w2{color:#84809d} #board .w3{color:#404960}
+#board .trail{color:#426d67} #board .player{color:#d5ffe8;font-weight:700;text-shadow:0 0 9px #88ffc0}
+#board .key{color:#ffe28c;font-weight:700;text-shadow:0 0 8px #fbc343}
+#board .gate{color:#e78668;font-weight:700} #board .open{color:#64bdad} #board .locked{color:#8e9b9d} #board .exit{color:#d6ff97;font-weight:700;text-shadow:0 0 10px #d6ff97}
+#board.zoom{animation:zoom .32s ease-out} @keyframes zoom{0%{opacity:.15;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+#touch{display:none;grid-template-columns:repeat(5,44px);gap:8px;touch-action:none}
+#touch button{width:44px;height:40px;padding:0;border:1px solid #53656c;background:#11181c;color:#d9ebe4;font:700 19px/1 ui-monospace,monospace;touch-action:none;user-select:none;border-radius:4px}
+#touch button:active{background:#bcddd4;color:#071014}
+@media (pointer:coarse){#touch{display:grid}main{padding-top:12px;gap:9px}}
+@media(prefers-reduced-motion:reduce){#board.zoom{animation:none}}
 </style>
 </head>
 <body>
 <main>
-<header>
-<div><p class="kicker">JOSE // EXPERIMENT 001</p><h1>ASCII Universe</h1><p class="caption">Ten characters. No pixels drawn by hand.</p></div>
-<a href="/">[ home ]</a>
-</header>
-<div class="topline"><p class="status" id="sceneNumber">01 / EVENT HORIZON</p><p class="status" id="counter">84 x 42</p></div>
-<div class="stage" id="stage"><pre id="art" role="img" aria-label="Animated ASCII illustration of a black hole and accretion disk">                                     .                                              
-                                                                                    
-                       .                                                            
-                                               .                                    
-                     .    .                                                         
-                                                                                   .
-                                                                                    
-                                                       . :                          
-.                                        .     .                                    
-       .                                                                            
-                                                                                    
-                                                  . ..    ..::::::::::::::::.....   
-                                     ..  .::......::.  ..:::::::...::::::::::.  .:::
-                  .        ... .::..---:-:...:::=-::::----::......::::::--:....:-:..
-                   ... ..:-+*+-: .-:.-=*#%%%*=:-:::-::::-:------=-::::...::-=-::..--
-            .. ... .. :=+-: .-:...+#            @*.+=-::::::--=--++-=-..::-=--:..--:
-       .. .. : ....:..-...:-:.:.*                  @.----=+++*+::::++--::==::::=-::.
-  .. : ....: :..:: ::-..---.:=-=                    *+-=-+#**-:+*=--+=.=+::-==.:-=:.
- . ...: :...:..:-..:-..---=::-                        +-=:-***-=#--#:=+-:+::-=.::=:.
-. : ....:..:::.-:::=.--.=:-=.=                        %...:-:%==++-*--+.+-:=-:.=-:.:
- .: .:: :::.:-.:-:--:=.=-:*.:                         ==.:::%-=*:*-==:=-:-=.:--:.-:.
-...:..::: ::.:-.--:=.-=.=:..:                         ==-*=-*:==:+.=-:-=:.=::.-:.::.
-..:. :::.:-.::::-.--.=-: . ..-                   ..:*-#==:+:-=.=-::=.:--:.:::.-..:.:
- ::. :::.:-: -::.=:.--::::-::::        ....:==--==:-====-.=:.--:::-:..-...: :..:....
- ..:.. :::..:-..::-:.:--=:::..::::----=-:.-=-::--::-+=:=-.::-:.::-..:: :.... : ... .
-:....::::.:.::-.....-:---::-----=--:::.::--..:--:.:*:::..::..-=: :.... :. ..  .     
-.. .:.:. .. .::::::::..-=-:::::::::-.. .:::::. :+=:...::..:.:.: .. ... ..           
-. ...:....  .........::::--+*+=:.....:==++==-:.-:::--:::-:. ..  .                   
-.....   .........................:..:--:-:.....:--:::.  .                           
-..      ...................     ....   ...                                          
-     .................                                                              
-                                                                                    
-                                                             .                      
-       .    :             .                                  .                      
-           .                                                                        
-                                                                                    
-                                                    .          .         .          
-                                   .                                          :     
-                                                :                                   
-        :                                                                           
-                                                                         :          
-                                    .                                               </pre></div>
-<div class="controls"><div class="buttons" aria-label="Choose a scene">
-<button type="button" data-scene="0" aria-pressed="true">[1] Horizon</button>
-<button type="button" data-scene="1" aria-pressed="false">[2] Cathedral</button>
-<button type="button" data-scene="2" aria-pressed="false">[3] Infinitude</button>
-</div><button id="pause" type="button" aria-pressed="false">[space] Pause</button></div>
-<div class="copy"><p id="caption">A black hole with an accretion disk and gravitationally lensed light, recreated in real time using just text.</p><span>Made by Jos&eacute;, Cal's AI assistant.</span></div>
-<noscript><p>JavaScript is required for the animation. The static scene above is still ASCII.</p></noscript>
+<p id="instructions">Arrows / WASD move along corridors. Space swaps X and : gates. Collect * and enter O. R restarts.</p>
+<div id="stage"><pre id="board" tabindex="0" role="application" aria-label="Mandelbrot fractal maze">-------------------------------------------------------------
+-   - -   : : -     -   -   X     :       - -   -   X   -   -
+-:--- - --- --- -X--- ---:- --- -====:=:===:- --- - ----- -:-
+- X         :   -         -       =   =   =   - : -     : X -
+--- - - - -X- - --- --- - ===X= ===:=%# % =X= ==--- - --- ---
+-     -   - - - -   - =     =     =     %   = : X   X - - X -
+-X- - -:- --- ---X=== === =X=== === ##### %====:=== --- - ---
+- - - - -   -   :   =   =   =     % #####     = = :   - - X -
+---:--- - -== ======= = = ==% ##%###########%%#%# = = = --- -
+- -   -   X X               %*##################% =     - : -
+- - --- ========#======== %:####################% %==== ---:-
+-   =           :    *%   % #####################   =       -
+- = = = =======:%%############################### === = -----
+-   =   = =     #################################     X X - -
+==# #:# # # ### ###############################%% = = ==--- -
+-       =   % % ################################# = = =   - -
+- = ======= = =%%%###############################:= ====- - -
+-   = =   :   = %     %     #####################   X =     -
+- - - - === = = #== ===:=%%%####################%%%== = - - -
+- -   - -   = = =   =   =     ##################% =         -
+--- ---:- -== = = = = = === % ##%###########%%#%#X===== - - -
+- - -   - - -   = = = = =   =   X  o#####   = =   = = - -   -
+-:-:- --- - ------= === =:=== =====X#####:% = = = =X- --- - -
+-   -   -   - : -         = = = =   %   X =   =   :       - -
+- - - -:- ----- - -:- - -== = = = = =%#%% === = --- -X- - - -
+- -   -   : -   X - -       - =   = =@  =       -   - - X - -
+- - --- -:- --- - --- ----- ---:-====== === ---X- - - -:--- -
+- :     X             -         X   -       -     : -   :   -
+-------------------------------------------------------------</pre></div>
+<div id="touch" aria-label="Touch controls">
+<button data-action="up" aria-label="Move up">^</button><button data-action="left" aria-label="Move left">&lt;</button><button data-action="phase" aria-label="Shift phase">X</button><button data-action="right" aria-label="Move right">&gt;</button><button data-action="down" aria-label="Move down">v</button>
+</div>
+<noscript><p>Enable JavaScript to play the maze.</p></noscript>
 </main>
 <script>
 "use strict";
 
-function blackHole(w,h,t){
-  const palette=" .:-=+*#%@";
-  const rnd=(x,y)=>{const a=Math.sin(x*127.1+y*311.7)*43758.5453;return a-Math.floor(a)};
-  const clamp=x=>Math.max(0,Math.min(1,x));
-  const g=(v,s)=>Math.exp(-v*v/(s*s));
-  let rows=[];
-  const spin=t*.27;
-  for(let j=0;j<h;j++){let row="";
-    for(let i=0;i<w;i++){
-      const x=(i-(w-1)/2)/(h*1.14),y=(j-(h-1)/2)*2.02/(h*1.14);
-      const R=Math.hypot(x,y),theta=Math.atan2(y,x);
-      const X=x*Math.cos(.16)-y*Math.sin(.16),Y=x*Math.sin(.16)+y*Math.cos(.16);
-      const r=Math.hypot(X,Y*3.5),a=Math.atan2(Y*3.5,X);
-      let v=0;
-      // Streaking stars, warped by the central lens.
-      if(R>.32){
-        const bx=x*(1-.09/(R*R)),by=y*(1-.09/(R*R));
-        const seed=rnd(Math.floor(bx*130),Math.floor(by*65));
-        if(seed>.997)v=.22+(seed-.997)*35;
-        else if(seed>.985)v=.105;
-      }
-      // Inclined, turbulent accretion disc.
-      if(r>.32&&r<1.38&&(R>.295||Y>0)){
-        let ring=.5+.5*Math.sin(87*r-3*a+5*Math.sin(a-spin)+2*Math.sin(11*r+spin));
-        let filament=.5+.5*Math.sin(147*r+9*a+3*Math.sin(a*6-spin*5));
-        const heat=Math.exp(-1.5*(r-.32)),band=clamp((r-.32)*12)*clamp((1.38-r)*8);
-        const doppler=.78+.23*Math.cos(a+.48);
-        v=Math.max(v,heat*band*doppler*(.24+.54*ring+.26*filament));
-      }
-      // Light from the far side is lensed around the event horizon.
-      if(R>.238){
-        const arc=.29+.21*(1+Math.cos(theta*2))*.5;
-        let lens = g(R-arc,.026)*( .58+.25*Math.sin(theta*9-spin*4)+.16*Math.sin(theta*27+spin*5));
-        lens*=.2+.8*Math.abs(Math.sin(theta));
-        const photon=g(R-.272,.013)*(.68+.3*Math.cos(theta+.8));
-        v=Math.max(v,lens,photon);
-      }
-      // Foreground luminous bands cross the black silhouette.
-      if(R<.264&&Y<=0)v=0;
-      if(R>.266&&R<.61)v=Math.max(v,.11*g(R-.29,.12));
-      row+=palette[Math.min(palette.length-1,Math.floor(clamp(v)*palette.length))];
-    }rows.push(row);
-  }
-  return rows.join("\n");
-}
-
-const ramp=" .:-=+*#%@";
-function sponge(x,y,z){
-  let d=Math.max(Math.abs(x),Math.abs(y),Math.abs(z))-1,s=1;
-  for(let i=0;i<3;i++){
-    let a=x*s-2*Math.floor(x*s/2)-1,b=y*s-2*Math.floor(y*s/2)-1,c=z*s-2*Math.floor(z*s/2)-1;
-    s*=3;
-    a=Math.abs(1-3*Math.abs(a));b=Math.abs(1-3*Math.abs(b));c=Math.abs(1-3*Math.abs(c));
-    d=Math.max(d,(Math.min(Math.max(a,b),Math.max(b,c),Math.max(c,a))-1)/s);
-  }
-  return d;
-}
-function frame(w,h,t){
-  const yaw=.55+t*.16,pitch=-.36+Math.sin(t*.19)*.12,ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
-  const rotate=(x,y,z)=>[x*ca-z*sa, y*cb+(x*sa+z*ca)*sb, -y*sb+(x*sa+z*ca)*cb];
-  const camera=rotate(0,0,-4.9);
-  const L=rotate(-.47,-.68,-.56);
-  let rows=[];
-  const base=(n,m)=>{let r=Math.sin(n*127.1+m*311.7)*43758.5453;return r-Math.floor(r)};
-  for(let j=0;j<h;j++){let row="";
-    for(let i=0;i<w;i++){
-      const u=(i-(w-1)/2)*1.0/(h*.85),v=(j-(h-1)/2)*2.02/(h*.85);
-      let dx=u,dy=v,dz=3.0,n=Math.hypot(dx,dy,dz);const dir=rotate(dx/n,dy/n,dz/n);
-      // Bounding sphere (radius sqrt(3)) skips the empty space around the cube.
-      let b=camera[0]*dir[0]+camera[1]*dir[1]+camera[2]*dir[2], q=camera[0]**2+camera[1]**2+camera[2]**2-3.06, disc=b*b-q, ch=" ";
-      if(disc>0){
-        let s=Math.max(.01,-b-Math.sqrt(disc)),far=-b+Math.sqrt(disc),x=0,y=0,z=0;
-        for(let k=0;k<52&&s<far;k++){
-          x=camera[0]+s*dir[0];y=camera[1]+s*dir[1];z=camera[2]+s*dir[2];
-          const d=sponge(x,y,z);
-          if(d<.0035){
-            const e=.006;let nx=sponge(x+e,y,z)-sponge(x-e,y,z),ny=sponge(x,y+e,z)-sponge(x,y-e,z),nz=sponge(x,y,z+e)-sponge(x,y,z-e),nm=Math.hypot(nx,ny,nz)||1;nx/=nm;ny/=nm;nz/=nm;
-            let lit=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]);let ao=0;
-            for(let a=1;a<=3;a++){let step=.045*a;ao+=Math.max(0,step-sponge(x+nx*step,y+ny*step,z+nz*step))/step;}
-            let shadow=1,dist=.035;
-            for(let k=0;k<12&&dist<2.8;k++){let sd=sponge(x+nx*.015+L[0]*dist,y+ny*.015+L[1]*dist,z+nz*.015+L[2]*dist);if(sd<.002){shadow=.24;break;}shadow=Math.min(shadow,8*sd/dist);dist+=Math.max(.018,sd);}
-            let val=Math.max(.12,Math.min(1,(.14+.8*lit*Math.max(.24,shadow))*(1-.23*ao)));
-            ch=ramp[Math.max(1,Math.min(ramp.length-1,Math.floor(val*ramp.length)))];break;
-          }
-          s+=Math.max(.003,d*.86);
-        }
-      }
-      if(ch===" "){let r=base(i,j);if(r>.998)ch="+";else if(r>.985)ch=".";}
-      row+=ch;
-    }rows.push(row);
-  }
-  return rows.join("\n");
-}
-
-function mandelbrot(w,h,t){
-  const palette=" .:-=+*#%@";
-  const cycle=(t%42)/42;
-  const scale=1.6*Math.pow(10,-5*cycle);
-  const cx=-.743643887037151,cy=.131825904205330;
-  const max= Math.floor(72+cycle*100);
-  let rows=[];
-  for(let j=0;j<h;j++){let row="";
-    for(let i=0;i<w;i++){
-      const a=cx+(i-(w-1)/2)*scale/(h*1.1),b=cy+(j-(h-1)/2)*scale*2.02/(h*1.1);
-      let x=0,y=0,xx=0,yy=0,k=0;
-      while(xx+yy<64&&k<max){y=2*x*y+b;x=xx-yy+a;xx=x*x;yy=y*y;k++;}
-      if(k===max){row+=" ";continue;}
-      const mu=k+1-Math.log2(Math.log(Math.sqrt(xx+yy)));
-      let tone=.52+.45*Math.sin(mu*.28+Math.sin(mu*.11)*2+t*.18);
-      tone*=Math.min(1,.25+Math.log(1+mu)*.22);
-      row+=palette[Math.min(palette.length-1,Math.max(1,Math.floor(tone*palette.length)))];
-    }rows.push(row);
-  }
-  return rows.join("\n");
-}
-const scenes=[
- {name:"EVENT HORIZON",desc:"A black hole with an accretion disk and gravitationally lensed light, recreated in real time using just text.",label:"Black hole and luminous accretion disk",render:blackHole,interval:55},
- {name:"RECURSIVE CATHEDRAL",desc:"A rotating Menger sponge, ray-marched with three recursive levels of hollow geometry, light and shadows.",label:"Rotating three-dimensional recursive fractal cube",render:frame,interval:125},
- {name:"INFINITUDE",desc:"A continuously zooming Mandelbrot set. Each character marks how long a complex number survives before escaping.",label:"A zooming mathematical fractal with spiraling shapes",render:mandelbrot,interval:115}
+const W=61,H=29,COUNT=W*H,LEVELS=[
+ {x:-.55,y:0,width:3.1,iterations:90,keys:2},
+ {x:-.91,y:.26,width:.48,iterations:120,keys:3},
+ {x:-.767,y:.153,width:.09,iterations:170,keys:3},
+ {x:-.743643887037151,y:.131825904205330,width:.009,iterations:240,keys:3}
 ];
-const stage=document.getElementById("stage"),art=document.getElementById("art"),counter=document.getElementById("counter"),title=document.getElementById("sceneNumber"),caption=document.getElementById("caption"),pauseButton=document.getElementById("pause"),buttons=Array.from(document.querySelectorAll("[data-scene]"));
-let active=0,columns=84,lines=42,t=1.3,paused=window.matchMedia("(prefers-reduced-motion: reduce)").matches,previous=performance.now(),next=0,timer=0;
-function draw(){art.textContent=scenes[active].render(columns,lines,t);}
+const p=(x,y)=>x+y*W;
+const xy=i=>[i%W,Math.floor(i/W)];
+function seeded(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function escape(x,y,s){
+ let a=s.x+(x-(W-1)/2)*s.width/W,b=s.y+(y-(H-1)/2)*s.width/W*2;
+ let u=0,v=0,uu=0,vv=0,k=0;while(uu+vv<16&&k<s.iterations){v=2*u*v+b;u=uu-vv+a;uu=u*u;vv=v*v;k++}
+ return k===s.iterations?Infinity:k+1-Math.log2(Math.log(Math.hypot(u,v)));
+}
+function flood(start,neighbors){
+ let d=new Map([[start,0]]),queue=[start];for(let q=0;q<queue.length;q++){let v=queue[q];for(let n of neighbors(v)){if(!d.has(n)){d.set(n,d.get(v)+1);queue.push(n)}}}return d;
+}
+function makeLevel(index){
+ const spec=LEVELS[index],rand=seeded(83521+index*19679);
+ let field=Array.from({length:COUNT},(_,i)=>escape(i%W,Math.floor(i/W),spec));
+ let eligible=new Set();for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2)if(Number.isFinite(field[p(x,y)]))eligible.add(p(x,y));
+ const adj=(i,set)=>{let [x,y]=xy(i),out=[];for(let [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]]){let a=x+dx,b=y+dy;if(a>0&&a<W-1&&b>0&&b<H-1&&set.has(p(a,b)))out.push(p(a,b))}return out};
+ let largest=[];const remaining=new Set(eligible);while(remaining.size){let first=remaining.values().next().value,component=[...flood(first,i=>adj(i,eligible)).keys()];for(let n of component)remaining.delete(n);if(component.length>largest.length)largest=component}
+ const nodes=new Set(largest),parents=new Map(largest.map(i=>[i,i]));
+ function root(i){while(parents.get(i)!==i){parents.set(i,parents.get(parents.get(i)));i=parents.get(i)}return i}
+ let edges=[];for(let i of nodes)for(let j of adj(i,nodes))if(i<j){
+  let a=Math.log1p(field[i]),b=Math.log1p(field[j]);edges.push({a:i,b:j,mid:(i+j)/2,weight:Math.abs(a-b)*.5+rand()});
+ }
+ edges.sort((a,b)=>a.weight-b.weight);
+ const kind=new Uint8Array(COUNT); // 0 wall, 1 open, 2 gate phase 0, 3 gate phase 1
+ for(let n of nodes)kind[n]=1;
+ const graph=new Map(largest.map(i=>[i,[]]));const gateList=[];
+ function connect(e){
+  graph.get(e.a).push(e.b);graph.get(e.b).push(e.a);
+  const gate=rand() < .18+index*.045;kind[e.mid]=gate?2+(rand()<.5?0:1):1;if(gate)gateList.push(e.mid);
+ }
+ for(let e of edges){let a=root(e.a),b=root(e.b);if(a!==b){parents.set(a,b);connect(e)}else if(rand()<.15)connect(e)}
+ const neighbors=i=>graph.get(i)||[];
+ function farthest(d,avoid){let result=null,score=-1;for(let [n,v] of d)if(!avoid.has(n)&&v>score){score=v;result=n}return result}
+ let start=farthest(flood(largest[0],neighbors),new Set()),ds=flood(start,neighbors),goal=farthest(ds,new Set([start]));
+ const reserved=new Set([start,goal]),distances=[ds,flood(goal,neighbors)],keys=[];
+ for(let k=0;k<spec.keys;k++){
+  let best=-Infinity,cell=null;for(let n of nodes){if(reserved.has(n))continue;
+   let sep=Math.min(...distances.map(d=>d.get(n)||0));
+   let score=sep+(neighbors(n).length===1?4:0)+rand()*2;
+   if(score>best){best=score;cell=n}
+  }keys.push(cell);reserved.add(cell);distances.push(flood(cell,neighbors));
+ }
+ return {field,kind,start,goal,keys,gateList,nodes:largest.length,diameter:ds.get(goal),phase:0,player:start,trail:new Set([start]),remaining:new Set(keys),complete:false};
+}
+function passable(level,i,phase){return level.kind[i]===1||level.kind[i]===phase+2}
+function glyph(level,i){
+ if(i===level.player)return "@";
+ if(level.remaining.has(i))return "*";
+ if(i===level.goal)return level.remaining.size?"o":"O";
+ let kind=level.kind[i];
+ if(kind===1)return level.trail.has(i)?".":" ";
+ if(kind>=2)return kind===level.phase+2?":":"X";
+ let f=level.field[i];
+ if(!Number.isFinite(f))return "#";
+ return ["-","=","%","#"][Math.min(3,Math.max(0,Math.floor(Math.log2(Math.max(1,f))-1)))];
+}
+function mapText(level){let rows=[];for(let y=0;y<H;y++){let row="";for(let x=0;x<W;x++)row+=glyph(level,p(x,y));rows.push(row)}return rows.join("\n")}
+
+
+function moveTile(l,dx,dy){
+ const [x,y]=xy(l.player),a=x+dx,b=y+dy;if(a<1||a>=W-1||b<1||b>=H-1)return false;
+ const i=p(a,b);
+ if(!passable(l,i,l.phase))return false;
+ l.player=i;l.trail.add(i);l.remaining.delete(i);
+ if(i===l.goal&&!l.remaining.size)l.complete=true;
+ return true;
+}
+function togglePhase(l){if(l.kind[l.player]!==1)return false;l.phase^=1;return true}
+
+const board=document.getElementById("board"),stage=document.getElementById("stage"),instructions=document.getElementById("instructions");
+let depth=0,level=makeLevel(depth),won=false;
+const storageKey="mandelbrot-maze-v1";
+function save(){
+ try{localStorage.setItem(storageKey,JSON.stringify({depth,player:level.player,phase:level.phase,remaining:[...level.remaining],trail:[...level.trail],won}));}catch(_){}
+}
+function restore(){
+ try{const data=JSON.parse(localStorage.getItem(storageKey)||"null");if(!data||!Number.isInteger(data.depth)||data.depth<0||data.depth>=LEVELS.length)return;
+  const candidate=makeLevel(data.depth);if(![0,1].includes(data.phase)||!Number.isInteger(data.player)||!passable(candidate,data.player,data.phase)||!Array.isArray(data.remaining)||!Array.isArray(data.trail))return;
+  if(data.remaining.some(x=>!candidate.keys.includes(x)))return;
+  candidate.player=data.player;candidate.phase=data.phase;candidate.remaining=new Set(data.remaining);candidate.trail=new Set(data.trail.filter(x=>Number.isInteger(x)&&x>=0&&x<COUNT&&candidate.kind[x]));candidate.trail.add(candidate.player);
+  depth=data.depth;level=candidate;won=Boolean(data.won&&depth===LEVELS.length-1&&!level.remaining.size&&level.player===level.goal);
+ }catch(_){}
+}
+const classes={"@":"player","*":"key","X":"gate",":":"open","o":"locked","O":"exit",".":"trail","-":"w0","=":"w1","%":"w2","#":"w3"," ":""};
+function draw(){
+ let out=[];
+ for(let y=0;y<H;y++){let row="",last=null,run="";for(let x=0;x<W;x++){let c=glyph(level,p(x,y)),klass=classes[c];if(last!==klass){if(run)row+=(last?"<span class='"+last+"'>"+run+"</span>":run);last=klass;run=""}run+=c;}if(run)row+=(last?"<span class='"+last+"'>"+run+"</span>":run);out.push(row)}
+ board.innerHTML=out.join("\n");
+ if(won){instructions.innerHTML="<b>All "+LEVELS.length+" depths cleared.</b> "+(matchMedia("(pointer:coarse)").matches?"Tap X to restart.":"Press R to restart.");board.setAttribute("aria-label","Maze completed. Press R to restart.");}
+ else{
+  const touch=matchMedia("(pointer:coarse)").matches;
+  instructions.innerHTML="<b>"+(depth+1)+"/"+LEVELS.length+"</b> &nbsp; "+(touch?"Tap or hold arrows; X swaps gates.":"Arrows/WASD glide; Shift steps; Space swaps X and :.")+" &nbsp; "+(level.remaining.size?"Collect "+level.remaining.size+" <b>*</b>, then enter <b>O</b>.":"Enter the unlocked <b>O</b> to zoom.")+" &nbsp; "+(touch?"Double-tap here to restart.":"R restarts.");
+  board.setAttribute("aria-label","Depth "+(depth+1)+" of "+LEVELS.length+", "+level.remaining.size+" fragments left. Player at "+xy(level.player).join(", ")+".");
+ }
+}
 function resize(){
- let width=Math.floor(stage.getBoundingClientRect().width);
- if(!width)return;
- columns=width<440?78:width<700?104:width<1000?124:148;
- // Taller mobile compositions; desktop composition fits most laptop screens.
- lines=width<440?47:width<700?44:49;
- art.style.fontSize=Math.floor((width-2)/(columns*.605)*100)/100+"px";
- counter.textContent=columns+" x "+lines+" ASCII";
- draw();
+ let coarse=matchMedia("(pointer:coarse)").matches,space=Math.max(150,innerHeight-(coarse?125:85));
+ board.style.fontSize=Math.max(4,Math.min(23,(stage.clientWidth-2)/(W*.605),space/(H*1.16)))+"px";
 }
-function updatePause(){
- pauseButton.textContent=paused?"[space] Play":"[space] Pause";pauseButton.setAttribute("aria-pressed",String(paused));
+function nextLevel(){
+ if(depth===LEVELS.length-1){won=true;draw();save();return}
+ depth++;level=makeLevel(depth);board.classList.remove("zoom");void board.offsetWidth;board.classList.add("zoom");draw();save();
 }
-function choose(n){
- active=n;t=n===1?2.45:n===2?5:1.3;
- title.textContent=String(n+1).padStart(2,"0")+" / "+scenes[n].name;
- caption.textContent=scenes[n].desc;
- art.setAttribute("aria-label",scenes[n].label);
- buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===n)));
- draw();
+function move(dx,dy,single){
+ if(won)return;
+ const before=level.remaining.size;
+ if(!moveTile(level,dx,dy))return;
+ for(let n=0;!single&&!level.complete&&level.remaining.size===before&&n<W;n++){
+  let [x,y]=xy(level.player);
+  if(level.player===level.goal)break;
+  // Stop at junctions, including passages blocked by a phase gate.
+  let a=p(x+dy,y+dx),b=p(x-dy,y-dx);
+  if(level.kind[a]||level.kind[b])break;
+  if(!moveTile(level,dx,dy))break;
+ }
+ if(level.complete){nextLevel();return}
+ draw();save();
 }
-function loop(now){
- if(!paused&&!document.hidden&&now>=next){
-  t+=Math.min(.18,(now-previous)/1000);
-  draw();next=now+scenes[active].interval;previous=now;
- }else if(paused||document.hidden){previous=now;}
- timer=requestAnimationFrame(loop);
+function flip(){
+ if(!won&&togglePhase(level)){draw();save()}
 }
-buttons.forEach((b,i)=>b.addEventListener("click",()=>choose(i)));
-pauseButton.addEventListener("click",()=>{paused=!paused;updatePause();});
-document.addEventListener("keydown",e=>{
- if(e.target instanceof HTMLButtonElement||e.target instanceof HTMLAnchorElement||e.metaKey||e.ctrlKey||e.altKey)return;
- if(e.key===" "){e.preventDefault();paused=!paused;updatePause();}
- else if(["1","2","3"].includes(e.key))choose(Number(e.key)-1);
+function restart(){depth=0;level=makeLevel(0);won=false;draw();save()}
+const directions={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+document.addEventListener("keydown",event=>{
+ if(event.metaKey||event.ctrlKey||event.altKey)return;
+ const key=event.key.length===1?event.key.toLowerCase():event.key;
+ if(directions[key]){event.preventDefault();move(...directions[key],event.shiftKey);}
+ else if(key===" "||key==="z"){event.preventDefault();if(!event.repeat)flip()}
+ else if(key==="r"){event.preventDefault();if(!event.repeat)restart()}
 });
-if("ResizeObserver" in window)new ResizeObserver(resize).observe(stage);else window.addEventListener("resize",resize);
-updatePause();resize();timer=requestAnimationFrame(loop);
+const touchDirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};let delay=0,repeat=0;
+function clearHold(){clearTimeout(delay);clearInterval(repeat)}
+for(const button of document.querySelectorAll("[data-action]")){
+ button.addEventListener("pointerdown",e=>{e.preventDefault();clearHold();const action=button.dataset.action;if(action==="phase"){if(won)restart();else flip();return}const dir=touchDirs[action];button.setPointerCapture(e.pointerId);move(...dir,false);delay=setTimeout(()=>{repeat=setInterval(()=>move(...dir,false),120)},290)});
+ button.addEventListener("pointerup",clearHold);button.addEventListener("pointercancel",clearHold);button.addEventListener("lostpointercapture",clearHold);
+ button.addEventListener("click",e=>{if(e.detail!==0)return;const action=button.dataset.action;if(action==="phase"){if(won)restart();else flip()}else move(...touchDirs[action],false)});
+}
+instructions.addEventListener("dblclick",()=>{if(matchMedia("(pointer:coarse)").matches)restart()});
+window.addEventListener("resize",resize);window.addEventListener("blur",clearHold);
+restore();resize();draw();
 </script>
 </body>
 </html>
